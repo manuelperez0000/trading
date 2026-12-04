@@ -1,8 +1,9 @@
 import pool from "../config/database.js";
+import DEFAULT_BOT_CONFIG from "../utils/botConfig.js";
 
 const botFields = `
   id, nombre, profit_factor, win_rate, profit_1_year, drawdown,
-   imagen, descripcion, created_at, updated_at
+   imagen, descripcion, bot_config, created_at, updated_at
 `;
 
 function toBot(bot) {
@@ -26,9 +27,15 @@ export async function initializeBotTable() {
       drawdown NUMERIC NOT NULL CHECK (drawdown >= 0),
       imagen TEXT NOT NULL,
       descripcion TEXT NOT NULL,
+      bot_config JSONB NOT NULL DEFAULT '${JSON.stringify(DEFAULT_BOT_CONFIG)}'::jsonb,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+  await pool.query(`
+    ALTER TABLE bots
+    ADD COLUMN IF NOT EXISTS bot_config JSONB NOT NULL
+    DEFAULT '${JSON.stringify(DEFAULT_BOT_CONFIG)}'::jsonb
   `);
   await pool.query(`
     ALTER TABLE bots
@@ -41,9 +48,9 @@ export async function createBot(botData) {
   const { rows } = await pool.query(
     `INSERT INTO bots (
        nombre, profit_factor, win_rate, profit_1_year, drawdown,
-       imagen, descripcion
+       imagen, descripcion, bot_config
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING ${botFields}`,
     [
       botData.nombre,
@@ -53,6 +60,7 @@ export async function createBot(botData) {
       botData.drawdown,
       botData.imagen,
       botData.descripcion,
+      botData.bot_config,
     ],
   );
   return toBot(rows[0]);
@@ -87,6 +95,7 @@ export async function updateBot(id, botData) {
          drawdown = $6,
          imagen = $7,
          descripcion = $8,
+         bot_config = COALESCE($9::jsonb, bot_config),
          updated_at = NOW()
      WHERE id = $1
      RETURNING ${botFields}`,
@@ -99,6 +108,7 @@ export async function updateBot(id, botData) {
       botData.drawdown,
       botData.imagen,
       botData.descripcion,
+      botData.bot_config ? JSON.stringify(botData.bot_config) : null,
     ],
   );
   return rows[0] ? toBot(rows[0]) : null;

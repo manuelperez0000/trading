@@ -33,6 +33,7 @@ export class MockBotRepository implements IBotRepository {
       primaryInstrument: input.primaryInstrument,
       supportedInstruments: input.supportedInstruments,
       monthlyPriceUsd: input.monthlyPriceUsd,
+      profit1Year: input.profit1Year,
       winRatePercent: input.winRatePercent,
       profitFactor: input.profitFactor,
       maxDrawdownUsd: input.maxDrawdownUsd,
@@ -41,6 +42,7 @@ export class MockBotRepository implements IBotRepository {
       shortDescription: input.shortDescription,
       fullDescription: input.fullDescription,
       recommendedAccountSizeUsd: input.recommendedAccountSizeUsd,
+      botConfig: input.botConfig,
       ninjaParameters: input.ninjaParameters || [],
     };
 

@@ -9,7 +9,6 @@ import {
   Download,
   Lock,
   LogIn,
-  Plus,
   PlusCircle,
   ShieldCheck,
   ShoppingCart,
@@ -26,6 +25,7 @@ import { Card } from '@shared/ui/Card';
 import { StatCard } from '@shared/ui/StatCard';
 import { useI18n } from '@core/i18n/useLanguageStore';
 import { formatUsd } from '@shared/utils/formatters';
+import botConfigDefaults from '@shared/utils/botConfig.json';
 import {
   useBotDetailQuery,
   useBotsQuery,
@@ -33,7 +33,10 @@ import {
   useDeleteBotMutation,
   useUpdateBotMutation,
 } from '@features/bots-catalog/application/hooks/useBots';
-import type { TradingBot } from '@features/bots-catalog/domain/entities/TradingBot';
+import type {
+  BotConfig,
+  TradingBot,
+} from '@features/bots-catalog/domain/entities/TradingBot';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
 import {
   useCreateSubscriptionMutation,
@@ -62,32 +65,6 @@ export interface PurchasedBotItem {
 }
 
 const STORAGE_KEY_PURCHASED_BOTS = 'tla_purchased_bots_v1';
-
-const ALL_ACCESS_CATALOG_BOTS: Array<{
-  botId: string;
-  botName: string;
-  codeName: string;
-  instrument: string;
-}> = [
-  {
-    botId: 'bot-proton',
-    botName: 'Proton (Mean Reversion)',
-    codeName: 'ProtonReversionV2',
-    instrument: 'MNQ 12-26',
-  },
-  {
-    botId: 'bot-nova',
-    botName: 'Nova (Momentum Breakout)',
-    codeName: 'NovaMomentumV3',
-    instrument: 'ES 12-26',
-  },
-  {
-    botId: 'bot-pulsar',
-    botName: 'Pulsar (El Más Eficiente)',
-    codeName: 'TLA_PULSAR_V2',
-    instrument: 'NQ 12-26',
-  },
-];
 
 function saveStoredPurchasedBots(items: PurchasedBotItem[]): void {
   try {
@@ -173,15 +150,12 @@ const PurchaseGateModal: React.FC<PurchaseGateModalProps> = ({
       {
         onSuccess: (createdSub) => {
           const nowIso = new Date().toISOString();
-          const catalogSource =
-            allCatalogBots.length > 0
-              ? allCatalogBots.map((b) => ({
-                  botId: b.id,
-                  botName: b.name,
-                  codeName: b.codeName,
-                  instrument: b.primaryInstrument,
-                }))
-              : ALL_ACCESS_CATALOG_BOTS;
+          const catalogSource = allCatalogBots.map((b) => ({
+            botId: b.id,
+            botName: b.name,
+            codeName: b.codeName,
+            instrument: b.primaryInstrument,
+          }));
 
           const activatedBots: PurchasedBotItem[] = catalogSource.map((b) => ({
             id: `pb-${b.botId}-${Date.now()}`,
@@ -452,8 +426,8 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
   const { t } = useI18n();
   const createMutation = useCreateBotMutation();
 
-  const [name, setName] = useState('Alpha Volume Profile Scalper');
-  const [codeName, setCodeName] = useState('AlphaVolumeProfileScalper');
+  const [name, setName] = useState('');
+  const [codeName, setCodeName] = useState('');
   const [version, setVersion] = useState('v1.0.0 (NT8 64-bit)');
   const [category, setCategory] = useState<
     'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION'
@@ -461,63 +435,34 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
   const [primaryInstrument, setPrimaryInstrument] = useState('NQ 12-26');
   const [supportedInstruments, setSupportedInstruments] = useState('NQ, MNQ, ES');
   const monthlyPriceUsd = 0;
+  const [profit1Year, setProfit1Year] = useState(0);
   const [winRatePercent, setWinRatePercent] = useState(72.5);
   const [profitFactor, setProfitFactor] = useState(2.45);
   const [maxDrawdownUsd, setMaxDrawdownUsd] = useState(950);
   const [avgDailyTrades, setAvgDailyTrades] = useState('3 - 6 trades / sesión NY');
   const [recommendedAccountSizeUsd, setRecommendedAccountSizeUsd] = useState(50000);
   const [propFirmReady, setPropFirmReady] = useState(true);
-  const [shortDescription, setShortDescription] = useState(
-    'Estrategia algorítmica para NinjaTrader 8 basada en desequilibrios de volumen y Value Area.'
-  );
-  const [fullDescription, setFullDescription] = useState(
-    'Diseñada para operar futuros (NQ y MNQ) con protección de capital para evaluaciones de fondeo y cuentas reales. Ejecuta entradas con confirmación de Order Flow y trailing stop dinámico.'
-  );
+  const [shortDescription, setShortDescription] = useState('');
+  const [fullDescription, setFullDescription] = useState('');
 
-  const [parameters, setParameters] = useState<
-    Array<{ name: string; defaultValue: string; description: string }>
-  >([
-    {
-      name: 'StopLossTicks',
-      defaultValue: '36',
-      description: 'Stop Loss máximo por operación en ticks',
-    },
-    {
-      name: 'TakeProfitTicks',
-      defaultValue: '64',
-      description: 'Objetivo de ganancia en ticks',
-    },
-    {
-      name: 'MaxDailyLossUsd',
-      defaultValue: '600',
-      description: 'Kill-switch interno por pérdida diaria',
-    },
-  ]);
+  const [botConfig, setBotConfig] = useState<BotConfig>({ ...botConfigDefaults });
 
-  const [newParamName, setNewParamName] = useState('');
-  const [newParamDefault, setNewParamDefault] = useState('');
-  const [newParamDesc, setNewParamDesc] = useState('');
+  const updateBotConfig = <K extends keyof BotConfig>(key: K, value: BotConfig[K]) => {
+    setBotConfig((current) => ({ ...current, [key]: value }));
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      setName('');
+      setCodeName('');
+      setShortDescription('');
+      setFullDescription('');
+      setProfit1Year(0);
+      setBotConfig({ ...botConfigDefaults });
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const handleAddParameter = () => {
-    if (!newParamName.trim()) return;
-    setParameters((prev) => [
-      ...prev,
-      {
-        name: newParamName.trim(),
-        defaultValue: newParamDefault.trim() || '10',
-        description: newParamDesc.trim() || 'Parámetro de configuración',
-      },
-    ]);
-    setNewParamName('');
-    setNewParamDefault('');
-    setNewParamDesc('');
-  };
-
-  const handleRemoveParameter = (index: number) => {
-    setParameters((prev) => prev.filter((_, i) => i !== index));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -542,6 +487,7 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
           .map((s) => s.trim().toUpperCase())
           .filter(Boolean),
         monthlyPriceUsd: Number(monthlyPriceUsd) || 0,
+        profit1Year: Number(profit1Year),
         winRatePercent: Number(winRatePercent) || 70,
         profitFactor: Number(profitFactor) || 2.0,
         maxDrawdownUsd: Number(maxDrawdownUsd) || 1000,
@@ -550,7 +496,7 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
         shortDescription: shortDescription.trim(),
         fullDescription: fullDescription.trim(),
         recommendedAccountSizeUsd: Number(recommendedAccountSizeUsd) || 50000,
-        ninjaParameters: parameters,
+        botConfig,
       });
 
       toast.success(
@@ -611,7 +557,7 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="ej: Alpha Volume Profile Scalper"
+                  placeholder="ej: Mi Bot de Trading"
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
                 />
               </div>
@@ -743,7 +689,20 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
               <TrendingUp className="h-3.5 w-3.5" />
               3. Métricas de Performance Auditadas
             </h3>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Profit 1 año (USD)
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={profit1Year}
+                  onChange={(e) => setProfit1Year(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono font-bold text-emerald-400 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1">
                   Win Rate %
@@ -834,75 +793,47 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          {/* Sección 5: Parámetros NinjaScript */}
+          {/* Sección 5: Parámetros del bot */}
           <div className="space-y-4 border-t border-slate-800 pt-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
                 <Sliders className="h-3.5 w-3.5" />
-                5. Parámetros NinjaScript Configurables
+                5. Parámetros de configuración
               </h3>
-              <Badge variant="slate">{parameters.length} parámetros</Badge>
+              <Badge variant="slate">{Object.keys(botConfigDefaults).length} parámetros</Badge>
             </div>
 
-            <div className="space-y-2">
-              {parameters.map((param, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-xs"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-emerald-300">
-                      {param.name}:
-                    </span>
-                    <Badge variant="slate">{param.defaultValue}</Badge>
-                    <span className="truncate text-slate-400">
-                      {param.description}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveParameter(index)}
-                    className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
-                    title="Eliminar parámetro"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(Object.keys(botConfigDefaults) as Array<keyof BotConfig>).map((key) => {
+                const value = botConfig[key];
+                const label = key.replace(/([a-z])([A-Z])/g, '$1 $2');
+                return (
+                  <label
+                    key={key}
+                    className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-300"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            {/* Añadir nuevo parámetro */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 rounded-xl border border-slate-800/80 bg-slate-950/40 p-3">
-              <input
-                type="text"
-                placeholder="Nombre (ej: TrailingTicks)"
-                value={newParamName}
-                onChange={(e) => setNewParamName(e.target.value)}
-                className="rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Valor por Defecto (ej: 25)"
-                value={newParamDefault}
-                onChange={(e) => setNewParamDefault(e.target.value)}
-                className="rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-              />
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Descripción rápida"
-                  value={newParamDesc}
-                  onChange={(e) => setNewParamDesc(e.target.value)}
-                  className="flex-1 rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddParameter}
-                  className="rounded bg-slate-800 hover:bg-slate-700 px-3 py-1 text-xs font-semibold text-white cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
+                    <span className="mb-2 block font-mono font-semibold text-emerald-300">
+                      {label}
+                    </span>
+                    {typeof value === 'boolean' ? (
+                      <input
+                        type="checkbox"
+                        checked={value}
+                        onChange={(event) => updateBotConfig(key, event.target.checked)}
+                        className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500"
+                      />
+                    ) : (
+                      <input
+                        type="number"
+                        step="any"
+                        value={value}
+                        onChange={(event) => updateBotConfig(key, Number(event.target.value))}
+                        className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-white focus:border-amber-500 focus:outline-none"
+                      />
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </div>
         </form>
@@ -944,6 +875,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
   >('ORDER_FLOW_SCALPING');
   const [primaryInstrument, setPrimaryInstrument] = useState('');
   const [supportedInstruments, setSupportedInstruments] = useState('');
+  const [profit1Year, setProfit1Year] = useState(0);
   const [winRatePercent, setWinRatePercent] = useState(70);
   const [profitFactor, setProfitFactor] = useState(2.0);
   const [maxDrawdownUsd, setMaxDrawdownUsd] = useState(1000);
@@ -952,13 +884,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
   const [propFirmReady, setPropFirmReady] = useState(true);
   const [shortDescription, setShortDescription] = useState('');
   const [fullDescription, setFullDescription] = useState('');
-  const [parameters, setParameters] = useState<
-    Array<{ name: string; defaultValue: string; description: string }>
-  >([]);
-
-  const [newParamName, setNewParamName] = useState('');
-  const [newParamDefault, setNewParamDefault] = useState('');
-  const [newParamDesc, setNewParamDesc] = useState('');
+  const [botConfig, setBotConfig] = useState<BotConfig>({ ...botConfigDefaults });
 
   useEffect(() => {
     if (bot) {
@@ -968,6 +894,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
       setCategory(bot.category);
       setPrimaryInstrument(bot.primaryInstrument);
       setSupportedInstruments(bot.supportedInstruments.join(', '));
+      setProfit1Year(bot.profit1Year);
       setWinRatePercent(bot.winRatePercent);
       setProfitFactor(bot.profitFactor);
       setMaxDrawdownUsd(bot.maxDrawdownUsd);
@@ -976,29 +903,14 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
       setPropFirmReady(bot.propFirmReady);
       setShortDescription(bot.shortDescription);
       setFullDescription(bot.fullDescription);
-      setParameters(bot.ninjaParameters || []);
+      setBotConfig(bot.botConfig);
     }
   }, [bot]);
 
   if (!isOpen || !bot) return null;
 
-  const handleAddParameter = () => {
-    if (!newParamName.trim()) return;
-    setParameters((prev) => [
-      ...prev,
-      {
-        name: newParamName.trim(),
-        defaultValue: newParamDefault.trim() || '10',
-        description: newParamDesc.trim() || 'Parámetro de configuración',
-      },
-    ]);
-    setNewParamName('');
-    setNewParamDefault('');
-    setNewParamDesc('');
-  };
-
-  const handleRemoveParameter = (index: number) => {
-    setParameters((prev) => prev.filter((_, i) => i !== index));
+  const updateBotConfig = <K extends keyof BotConfig>(key: K, value: BotConfig[K]) => {
+    setBotConfig((current) => ({ ...current, [key]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1021,6 +933,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
             .split(',')
             .map((s) => s.trim().toUpperCase())
             .filter(Boolean),
+          profit1Year: Number(profit1Year),
           winRatePercent: Number(winRatePercent) || bot.winRatePercent,
           profitFactor: Number(profitFactor) || bot.profitFactor,
           maxDrawdownUsd: Number(maxDrawdownUsd) || bot.maxDrawdownUsd,
@@ -1030,7 +943,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
           fullDescription: fullDescription.trim() || bot.fullDescription,
           recommendedAccountSizeUsd:
             Number(recommendedAccountSizeUsd) || bot.recommendedAccountSizeUsd,
-          ninjaParameters: parameters,
+          botConfig,
         },
       });
 
@@ -1182,7 +1095,20 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
               <TrendingUp className="h-3.5 w-3.5" />
               3. Métricas de Rendimiento Auditadas
             </h3>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Profit 1 año (USD)
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={profit1Year}
+                  onChange={(e) => setProfit1Year(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono font-bold text-emerald-400 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1">
                   Win Rate %
@@ -1263,66 +1189,40 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
                 <Sliders className="h-3.5 w-3.5" />
-                5. Parámetros NinjaScript ({parameters.length})
+                5. Parámetros de configuración
               </h3>
             </div>
-            <div className="space-y-2">
-              {parameters.map((param, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-xs"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-emerald-300">
-                      {param.name}:
-                    </span>
-                    <Badge variant="slate">{param.defaultValue}</Badge>
-                    <span className="truncate text-slate-400">
-                      {param.description}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveParameter(index)}
-                    className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(Object.keys(botConfigDefaults) as Array<keyof BotConfig>).map((key) => {
+                const value = botConfig[key];
+                const label = key.replace(/([a-z])([A-Z])/g, '$1 $2');
+                return (
+                  <label
+                    key={key}
+                    className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-300"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 rounded-xl border border-slate-800/80 bg-slate-950/40 p-3">
-              <input
-                type="text"
-                placeholder="Nombre"
-                value={newParamName}
-                onChange={(e) => setNewParamName(e.target.value)}
-                className="rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Valor por Defecto"
-                value={newParamDefault}
-                onChange={(e) => setNewParamDefault(e.target.value)}
-                className="rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-              />
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Descripción"
-                  value={newParamDesc}
-                  onChange={(e) => setNewParamDesc(e.target.value)}
-                  className="flex-1 rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddParameter}
-                  className="rounded bg-slate-800 hover:bg-slate-700 px-3 py-1 text-xs font-semibold text-white cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
+                    <span className="mb-2 block font-mono font-semibold text-emerald-300">
+                      {label}
+                    </span>
+                    {typeof value === 'boolean' ? (
+                      <input
+                        type="checkbox"
+                        checked={value}
+                        onChange={(event) => updateBotConfig(key, event.target.checked)}
+                        className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500"
+                      />
+                    ) : (
+                      <input
+                        type="number"
+                        step="any"
+                        value={value}
+                        onChange={(event) => updateBotConfig(key, Number(event.target.value))}
+                        className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-white focus:border-amber-500 focus:outline-none"
+                      />
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </div>
         </form>
@@ -1433,7 +1333,7 @@ export const BotsCatalogPage: React.FC = () => {
   const [botForEdit, setBotForEdit] = useState<TradingBot | null>(null);
   const [botForDelete, setBotForDelete] = useState<TradingBot | null>(null);
   const [botForPurchase, setBotForPurchase] = useState<TradingBot | null>(null);
-  const { data: bots = [], isLoading } = useBotsQuery();
+  const { data: bots = [], isLoading, isError, error } = useBotsQuery();
   const { data: subscriptions = [] } = useSubscriptionsPolling();
   const isAdmin = isAuthenticated && user.role === 'ADMIN';
 
@@ -1482,6 +1382,15 @@ export const BotsCatalogPage: React.FC = () => {
         <Card className="p-8 text-center text-slate-400">
           Cargando catálogo de bots...
         </Card>
+      ) : isError ? (
+        <Card className="p-8 text-center text-rose-300">
+          No se pudo cargar el catálogo: {error instanceof Error ? error.message : 'Error desconocido.'}
+        </Card>
+      ) : bots.length === 0 ? (
+        <Card className="p-8 text-center text-slate-400">
+          No hay bots publicados en el catálogo.
+          {isAdmin && ' Usa “Agregar Bot” para crear el primero.'}
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
           {bots.map((bot) => (
@@ -1521,7 +1430,7 @@ export const BotsCatalogPage: React.FC = () => {
                 </div>
 
                 {/* Métricas Clave */}
-                <div className="grid grid-cols-3 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center sm:grid-cols-4">
                   <div>
                     <div className="text-[11px] uppercase text-slate-400">
                       Win Rate
@@ -1536,6 +1445,14 @@ export const BotsCatalogPage: React.FC = () => {
                     </div>
                     <div className="mt-0.5 text-base font-bold font-mono text-sky-400">
                       {bot.profitFactor}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] uppercase text-slate-400">
+                      Profit 1 año
+                    </div>
+                    <div className="mt-0.5 text-base font-bold font-mono text-emerald-400 tabular-nums">
+                      {formatUsd(bot.profit1Year)}
                     </div>
                   </div>
                   <div>
@@ -1875,7 +1792,7 @@ export const BotDetailPage: React.FC = () => {
       </Card>
 
       {/* KPIs de Rendimiento del Bot */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           title="Win Rate Certificado"
           value={`${bot.winRatePercent}%`}
@@ -1889,6 +1806,13 @@ export const BotDetailPage: React.FC = () => {
           subtitle="Relación Ganancia Bruta / Pérdida"
           icon={<Sparkles className="h-5 w-5 text-sky-400" />}
           accent="sky"
+        />
+        <StatCard
+          title="Profit 1 año"
+          value={formatUsd(bot.profit1Year)}
+          subtitle="Ganancia acumulada anual"
+          icon={<TrendingUp className="h-5 w-5 text-emerald-400" />}
+          accent="emerald"
         />
         <StatCard
           title="Max Drawdown Histórico"
@@ -1907,7 +1831,7 @@ export const BotDetailPage: React.FC = () => {
       </div>
 
       {/* Parámetros de Configuración en NinjaTrader 8 */}
-      <Card className="p-6 space-y-4">
+      {/* <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Sliders className="h-4 w-4 text-emerald-400" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
@@ -1933,7 +1857,7 @@ export const BotDetailPage: React.FC = () => {
             </div>
           ))}
         </div>
-      </Card>
+      </Card> */}
 
       {/* Modal de Compra / Gate de Autenticación en Detalle del Bot */}
       <PurchaseGateModal

@@ -37,6 +37,7 @@ export class BotMapper {
           ? r.supported_instruments
           : ['NQ', 'MNQ', 'ES'],
         monthlyPriceUsd: dto.precio_mensual,
+        profit1Year: dto.profit_1_year,
         winRatePercent: dto.win_rate,
         profitFactor: dto.profit_factor,
         maxDrawdownUsd: dto.drawdown,
@@ -46,20 +47,14 @@ export class BotMapper {
         fullDescription: r.full_description || dto.descripcion,
         recommendedAccountSizeUsd:
           r.recommended_account_size_usd ?? (dto.drawdown * 25 > 25000 ? 50000 : 25000),
+        botConfig: dto.bot_config,
         ninjaParameters: Array.isArray(r.ninja_parameters)
           ? r.ninja_parameters
-          : [
-              {
-                name: 'ImbalanceRatio',
-                defaultValue: '3.5x',
-                description: 'Mínimo desequilibrio Bid/Ask en Footprint',
-              },
-              {
-                name: 'HardDailyDrawdownLimit',
-                defaultValue: `$${dto.drawdown}`,
-                description: 'Hard-stop de pérdida diaria inviolable',
-              },
-            ],
+          : Object.entries(dto.bot_config).map(([name, value]) => ({
+              name,
+              defaultValue: String(value),
+              description: '',
+            })),
       };
     }
 
@@ -74,6 +69,7 @@ export class BotMapper {
       primaryInstrument: dto.primary_instrument,
       supportedInstruments: dto.supported_instruments,
       monthlyPriceUsd: dto.monthly_price_usd,
+      profit1Year: dto.profit_1_year,
       winRatePercent: dto.win_rate_percent,
       profitFactor: dto.profit_factor,
       maxDrawdownUsd: dto.max_drawdown_usd,
@@ -82,6 +78,7 @@ export class BotMapper {
       shortDescription: dto.short_description,
       fullDescription: dto.full_description,
       recommendedAccountSizeUsd: dto.recommended_account_size_usd,
+      botConfig: dto.bot_config,
       ninjaParameters: dto.ninja_parameters.map((p) => ({
         name: p.name,
         defaultValue: p.default_value,
@@ -100,6 +97,7 @@ export class BotMapper {
       primary_instrument: entity.primaryInstrument,
       supported_instruments: entity.supportedInstruments,
       monthly_price_usd: entity.monthlyPriceUsd,
+      profit_1_year: entity.profit1Year,
       win_rate_percent: entity.winRatePercent,
       profit_factor: entity.profitFactor,
       max_drawdown_usd: entity.maxDrawdownUsd,
@@ -108,6 +106,7 @@ export class BotMapper {
       short_description: entity.shortDescription,
       full_description: entity.fullDescription,
       recommended_account_size_usd: entity.recommendedAccountSizeUsd,
+      bot_config: entity.botConfig,
       ninja_parameters: entity.ninjaParameters.map((p) => ({
         name: p.name,
         default_value: p.defaultValue,
@@ -125,6 +124,7 @@ export class BotMapper {
       primary_instrument: input.primaryInstrument,
       supported_instruments: input.supportedInstruments,
       monthly_price_usd: input.monthlyPriceUsd,
+      profit_1_year: input.profit1Year,
       win_rate_percent: input.winRatePercent,
       profit_factor: input.profitFactor,
       max_drawdown_usd: input.maxDrawdownUsd,
@@ -133,6 +133,7 @@ export class BotMapper {
       short_description: input.shortDescription,
       full_description: input.fullDescription,
       recommended_account_size_usd: input.recommendedAccountSizeUsd,
+      bot_config: input.botConfig,
       ninja_parameters: (input.ninjaParameters || []).map((p) => ({
         name: p.name,
         default_value: p.defaultValue,
@@ -147,13 +148,14 @@ export class BotMapper {
       nombre: input.name,
       profit_factor: Number(input.profitFactor ?? 2.0),
       win_rate: Number(input.winRatePercent ?? 72.5),
-      profit_1_year: Math.round((input.monthlyPriceUsd ?? 149) * 25),
+      profit_1_year: Number(input.profit1Year),
       drawdown: Number(input.maxDrawdownUsd ?? 1000),
       imagen: 'https://tradinglifeacademy.com/assets/bot-default.jpg',
       descripcion:
         input.shortDescription ||
         input.fullDescription ||
         'Estrategia algorítmica oficial para NinjaTrader 8.',
+      bot_config: input.botConfig,
     };
     return CreateBackendBotDtoSchema.parse(raw);
   }
@@ -163,11 +165,12 @@ export class BotMapper {
     if (input.name !== undefined) payload.nombre = input.name;
     if (input.profitFactor !== undefined) payload.profit_factor = Number(input.profitFactor);
     if (input.winRatePercent !== undefined) payload.win_rate = Number(input.winRatePercent);
-    if (input.monthlyPriceUsd !== undefined) payload.profit_1_year = Math.round(Number(input.monthlyPriceUsd) * 25);
+    if (input.profit1Year !== undefined) payload.profit_1_year = Number(input.profit1Year);
     if (input.maxDrawdownUsd !== undefined) payload.drawdown = Number(input.maxDrawdownUsd);
     if (input.shortDescription !== undefined || input.fullDescription !== undefined) {
       payload.descripcion = input.shortDescription || input.fullDescription || 'Estrategia algorítmica para NinjaTrader 8.';
     }
+    if (input.botConfig !== undefined) payload.bot_config = input.botConfig;
     payload.imagen = 'https://tradinglifeacademy.com/assets/bot-default.jpg';
     return payload;
   }

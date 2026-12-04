@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
+import DEFAULT_BOT_CONFIG from "./botConfig.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_DATABASE_ID = 9223372036854775807n;
@@ -328,7 +329,7 @@ export function validateProfileUpdateData(body) {
   return { errors, userData };
 }
 
-export function validateBotData(body) {
+export function validateBotData(body, { requireBotConfig = false } = {}) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return {
       errors: [
@@ -400,6 +401,47 @@ export function validateBotData(body) {
       });
     } else {
       botData[field] = value;
+    }
+  }
+
+  if (body.bot_config === undefined) {
+    if (requireBotConfig) {
+      errors.push({
+        field: "bot_config",
+        message: "La configuración del bot es obligatoria.",
+      });
+    }
+  } else if (
+    !body.bot_config ||
+    typeof body.bot_config !== "object" ||
+    Array.isArray(body.bot_config)
+  ) {
+    errors.push({
+      field: "bot_config",
+      message: "La configuración del bot debe ser un objeto JSON.",
+    });
+  } else {
+    const configKeys = Object.keys(DEFAULT_BOT_CONFIG);
+    for (const key of configKeys) {
+      const value = body.bot_config[key];
+      const expectedType = typeof DEFAULT_BOT_CONFIG[key];
+      if (typeof value !== expectedType || (expectedType === "number" && !Number.isFinite(value))) {
+        errors.push({
+          field: `bot_config.${key}`,
+          message: `El parámetro ${key} debe ser de tipo ${expectedType}.`,
+        });
+      } else {
+        botData.bot_config ??= {};
+        botData.bot_config[key] = value;
+      }
+    }
+    for (const key of Object.keys(body.bot_config)) {
+      if (!Object.hasOwn(DEFAULT_BOT_CONFIG, key)) {
+        errors.push({
+          field: `bot_config.${key}`,
+          message: `El parámetro ${key} no está permitido.`,
+        });
+      }
     }
   }
 

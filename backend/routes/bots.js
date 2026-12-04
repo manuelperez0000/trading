@@ -56,7 +56,7 @@ router.get("/:id", async (req, res, next) => {
 });
 
 router.post("/", authenticate, requireAdmin, async (req, res, next) => {
-  const { errors, botData } = validateBotData(req.body);
+  const { errors, botData } = validateBotData(req.body, { requireBotConfig: true });
   if (errors.length > 0) {
     return responser.error({
       res,

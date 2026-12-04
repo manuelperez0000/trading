@@ -267,11 +267,38 @@ El cuerpo de `POST` y `PUT` contiene:
   "profit_1_year": 4200,
   "drawdown": 800,
   "imagen": "https://example.com/bot.jpg",
-  "descripcion": "Descripción del bot."
+  "descripcion": "Descripción del bot.",
+  "bot_config": {
+    "FibLevel1": 0.758,
+    "FibLevel2": 0.886,
+    "StopOffsetPoints": 2,
+    "RatioRB": 1.4,
+    "ProfitTargetUSD": 200,
+    "MaxRiskUSD": 100,
+    "MaxContracts": 50,
+    "MaxTotalContracts": 50,
+    "MaxAddsPerGroup": 1,
+    "MaxGroupsPerDay": 2,
+    "StructLookback1H": 10,
+    "SwingLookback15m": 20,
+    "MinSwingTicks": 16,
+    "EmaFast1mPeriod": 9,
+    "EmaSlow1mPeriod": 21,
+    "StartTimeCT": 0,
+    "NoNewGroupsTimeCT": 2359,
+    "CancelPendingTimeCT": 2359,
+    "FlattenTimeCT": 1300,
+    "NoTradeStartCT": 1300,
+    "NoTradeEndCT": 1600,
+    "DrawSwingLines": true,
+    "DrawTradeLines": true,
+    "DrawTrendLabel": true,
+    "StopGroupsAfterLoss": true
+  }
 }
 ```
 
-`win_rate` debe estar entre 0 y 100. `profit_factor`, `drawdown` no pueden ser negativos; `profit_1_year` sí puede ser
+`bot_config` debe incluir exactamente las 25 propiedades indicadas y respetar sus tipos (número o booleano). `win_rate` debe estar entre 0 y 100. `profit_factor`, `drawdown` no pueden ser negativos; `profit_1_year` sí puede ser
 negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 "status": <código HTTP> }`.
 

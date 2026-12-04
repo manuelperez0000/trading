@@ -15,12 +15,11 @@ import { Card } from '@shared/ui/Card';
 import { formatUsd } from '@shared/utils/formatters';
 import { useI18n } from '@core/i18n/useLanguageStore';
 import { useBotsQuery } from '@features/bots-catalog/application/hooks/useBots';
-import { TRADING_BOTS_CATALOG } from '@features/bots-catalog/domain/entities/TradingBot';
 
 export const LandingBotsShowcase: React.FC = () => {
   const { lang } = useI18n();
-  const { data: apiBots } = useBotsQuery();
-  const featuredBots = (apiBots && apiBots.length > 0 ? apiBots : TRADING_BOTS_CATALOG).slice(0, 3);
+  const { data: apiBots, isLoading, isError, error } = useBotsQuery();
+  const featuredBots = (apiBots ?? []).slice(0, 3);
 
   const cardThemes = [
     {
@@ -156,8 +155,8 @@ export const LandingBotsShowcase: React.FC = () => {
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
               {lang === 'es'
-                ? 'Nuestros 3 bots exclusivos — Proton, Nova y Pulsar (escalonados en eficiencia hasta Pulsar, nuestro algoritmo más eficiente) — están listos para operar futuros con perfiles para Lucid Trading, My Funded Futures (MFFU), Tradeify y Cuentas Reales.'
-                : 'Our 3 exclusive bots — Proton, Nova, and Pulsar (scaled in efficiency up to Pulsar, our most efficient flagship algorithm) — are ready to trade futures with profiles for Lucid Trading, My Funded Futures (MFFU), Tradeify, and Live Accounts.'}
+                ? 'Explora los bots publicados en el catálogo, con estrategias y parámetros configurados por nuestro equipo.'
+                : 'Explore the bots published in the catalog, with strategies and parameters configured by our team.'}
             </p>
           </div>
 
@@ -171,6 +170,21 @@ export const LandingBotsShowcase: React.FC = () => {
 
         {/* Grid de Tarjetas de Bots de Alto Impacto */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {featuredBots.length === 0 && (
+            <p className="col-span-full rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
+              {lang === 'es'
+                ? isError
+                  ? `No se pudo cargar el catálogo: ${error instanceof Error ? error.message : 'Error desconocido.'}`
+                  : isLoading
+                    ? 'Cargando catálogo de bots...'
+                    : 'No hay bots publicados en el catálogo por el momento.'
+                : isError
+                  ? `Could not load catalog: ${error instanceof Error ? error.message : 'Unknown error.'}`
+                  : isLoading
+                    ? 'Loading trading bot catalog...'
+                    : 'There are no bots published in the catalog yet.'}
+            </p>
+          )}
           {featuredBots.map((bot, index) => {
             const botIdentity = `${bot.id} ${bot.name} ${bot.codeName}`.toLowerCase();
             const theme =

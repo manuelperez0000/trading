@@ -1,4 +1,25 @@
 import { z } from 'zod';
+import botConfig from '@shared/utils/botConfig.json';
+import type { BotConfig } from '@features/bots-catalog/domain/entities/TradingBot';
+
+function isBotConfig(value: unknown): value is BotConfig {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+
+  const config = value as Record<string, unknown>;
+  const defaults = Object.entries(botConfig);
+  return (
+    Object.keys(config).length === defaults.length &&
+    defaults.every(([key, defaultValue]) => {
+      const currentValue = config[key];
+      return (
+        typeof currentValue === typeof defaultValue &&
+        (typeof currentValue !== 'number' || Number.isFinite(currentValue))
+      );
+    })
+  );
+}
+
+const botConfigSchema = z.custom<BotConfig>(isBotConfig, 'Configuración de bot inválida');
 
 export const NinjaParameterDtoSchema = z.object({
   name: z.string(),
@@ -15,6 +36,7 @@ export const TradingBotDtoSchema = z.object({
   primary_instrument: z.string(),
   supported_instruments: z.array(z.string()),
   monthly_price_usd: z.number(),
+  profit_1_year: z.number(),
   win_rate_percent: z.number(),
   profit_factor: z.number(),
   max_drawdown_usd: z.number(),
@@ -24,6 +46,7 @@ export const TradingBotDtoSchema = z.object({
   full_description: z.string(),
   recommended_account_size_usd: z.number(),
   ninja_parameters: z.array(NinjaParameterDtoSchema),
+  bot_config: botConfigSchema,
 });
 
 export type TradingBotDto = z.infer<typeof TradingBotDtoSchema>;
@@ -36,6 +59,7 @@ export const CreateTradingBotDtoSchema = z.object({
   primary_instrument: z.string().min(2),
   supported_instruments: z.array(z.string()).min(1),
   monthly_price_usd: z.number().min(0),
+  profit_1_year: z.number(),
   win_rate_percent: z.number().min(0).max(100),
   profit_factor: z.number().min(0),
   max_drawdown_usd: z.number().min(0),
@@ -45,6 +69,7 @@ export const CreateTradingBotDtoSchema = z.object({
   full_description: z.string().min(20),
   recommended_account_size_usd: z.number().min(0),
   ninja_parameters: z.array(NinjaParameterDtoSchema).default([]),
+  bot_config: botConfigSchema,
 });
 
 export type CreateTradingBotDto = z.infer<typeof CreateTradingBotDtoSchema>;
@@ -63,6 +88,7 @@ export const BackendBotDtoSchema = z.object({
   imagen: z.string().optional().default('https://tradinglifeacademy.com/assets/bot-default.jpg'),
   moneda: z.string().optional().default('USD'),
   descripcion: z.string(),
+  bot_config: botConfigSchema,
   created_at: z.string().optional(),
   updated_at: z.string().optional(),
 });
@@ -79,6 +105,7 @@ export const CreateBackendBotDtoSchema = z.object({
   imagen: z.string(),
   moneda: z.string().optional(),
   descripcion: z.string().min(1),
+  bot_config: botConfigSchema,
 });
 
 export type CreateBackendBotDto = z.infer<typeof CreateBackendBotDtoSchema>;

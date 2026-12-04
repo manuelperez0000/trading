@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MockBotRepository } from '@features/bots-catalog/infrastructure/repositories/MockBotRepository';
 import { CreateBotUseCase } from '@features/bots-catalog/application/use-cases/botUseCases';
+import botConfig from '@shared/utils/botConfig.json';
 
 describe('CreateBotUseCase & MockBotRepository', () => {
   it('should successfully create a new trading bot and prepend it to the catalog', async () => {
@@ -18,6 +19,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
       primaryInstrument: 'NQ 12-26',
       supportedInstruments: ['NQ', 'MNQ', 'ES'],
       monthlyPriceUsd: 149,
+      profit1Year: 4200,
       winRatePercent: 72.5,
       profitFactor: 2.45,
       maxDrawdownUsd: 950,
@@ -26,6 +28,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
       shortDescription: 'Estrategia basada en absorciones de volumen institucional.',
       fullDescription: 'Estrategia completa para NinjaTrader 8 con gestión de riesgo y trailing stop.',
       recommendedAccountSizeUsd: 50000,
+      botConfig,
       ninjaParameters: [
         {
           name: 'StopLossTicks',
@@ -40,6 +43,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
     expect(newBot.name).toBe('Alpha Volume Profile Scalper');
     expect(newBot.codeName).toBe('AlphaVolumeProfileScalper');
     expect(newBot.monthlyPriceUsd).toBe(149);
+    expect(newBot.profit1Year).toBe(4200);
     expect(newBot.ninjaParameters).toHaveLength(1);
 
     const updatedBots = await repository.getAllBots();
@@ -59,6 +63,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
         primaryInstrument: 'NQ 12-26',
         supportedInstruments: ['NQ'],
         monthlyPriceUsd: 100,
+        profit1Year: 1000,
         winRatePercent: 65,
         profitFactor: 1.8,
         maxDrawdownUsd: 800,
@@ -66,6 +71,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
         shortDescription: 'Desc',
         fullDescription: 'Full Desc',
         recommendedAccountSizeUsd: 25000,
+        botConfig,
       })
     ).rejects.toThrow('El nombre comercial del bot es obligatorio.');
   });

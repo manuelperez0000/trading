@@ -22,6 +22,7 @@ app.use(
     swaggerOptions: { persistAuthorization: true },
   }),
 );
+
 app.use(express.static(frontendDirectory));
 app.use("/api/v1", rootRouter);
 
