@@ -184,6 +184,10 @@ async function findStoredImage(id) {
   return name ? { id, name, path: join(imagesDirectory, name) } : null;
 }
 
+export async function isStoredImageId(id) {
+  return Boolean(await findStoredImage(id));
+}
+
 const parseImageBody = express.raw({
   type: "multipart/form-data",
   limit: maxImageSize + 64 * 1024,

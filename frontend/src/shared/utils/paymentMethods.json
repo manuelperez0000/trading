@@ -1,0 +1,13 @@
+{
+  "binance": {
+    "paymentId": "manuelperez.0000@mail.com",
+    "network": "Binance Smart Chain (BSC)",
+    "walletAddress": "5465a4sd654as6d54as65d4a6s5d4",
+    "instructions": "Configura los datos de pago de Binance en este archivo."
+  },
+  "zelle": {
+    "recipientName": "Manuel Perez",
+    "recipientEmail": "manuelperez.0000@mail.com",
+    "instructions": "Configura los datos del destinatario de Zelle en este archivo."
+  }
+}

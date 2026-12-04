@@ -813,6 +813,34 @@ const openApiDocument = {
         },
       },
     },
+    "/payments": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Registrar una solicitud de pago de membresía",
+        description:
+          "El usuario se obtiene del Bearer token y el monto y los datos del plan se consultan en el servidor. Binance y Zelle requieren referencia e imagen previamente cargada en /images. Todas las solicitudes quedan PENDING_REVIEW; Stripe no inicia un cargo.",
+        operationId: "createPayment",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonRequest("PaymentRequest", {
+          planId: "12",
+          method: "BINANCE",
+          reference: "TRANSFER-12345",
+          proofImageId: "a".repeat(64),
+        }),
+        responses: {
+          "201": response("Solicitud de pago registrada.", {
+            type: "object",
+            required: ["payment"],
+            properties: { payment: ref("Payment") },
+          }),
+          "400": badRequest,
+          "401": unauthorized,
+          "404": notFound,
+          "409": response("El plan no está disponible.", emptyBody),
+          "500": serverError,
+        },
+      },
+    },
     "/subscription-plans": {
       get: {
         tags: ["Planes de Membresía"],
@@ -1361,6 +1389,68 @@ const openApiDocument = {
           botAccessEnabled: { type: "boolean" },
           botAccessType: { type: "string" },
           allowedBotIds: { type: "array", items: { type: "string" } },
+        },
+      },
+      Payment: {
+        type: "object",
+        required: [
+          "id",
+          "userId",
+          "subscriptionPlanId",
+          "method",
+          "amount",
+          "currency",
+          "paymentFor",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt",
+        ],
+        properties: {
+          id: { type: "string" },
+          userId: { type: "string" },
+          subscriptionPlanId: { type: "string", nullable: true },
+          method: { type: "string", enum: ["BINANCE", "ZELLE", "STRIPE"] },
+          amount: { type: "number", exclusiveMinimum: 0 },
+          currency: { type: "string", example: "USD" },
+          paymentFor: {
+            type: "object",
+            required: ["type", "id", "code", "name", "description"],
+            properties: {
+              type: { type: "string", enum: ["SUBSCRIPTION_PLAN"] },
+              id: { type: "string" },
+              code: { type: "string" },
+              name: { type: "string" },
+              description: { type: "string" },
+              billingCycle: { type: "string" },
+              durationDays: { type: "integer", minimum: 1 },
+              botAccessEnabled: { type: "boolean" },
+            },
+          },
+          description: { type: "string" },
+          reference: { type: "string", nullable: true, maxLength: 120 },
+          proofImageId: {
+            type: "string",
+            nullable: true,
+            pattern: "^[a-f0-9]{64}$",
+          },
+          status: {
+            type: "string",
+            enum: ["PENDING_REVIEW", "APPROVED", "REJECTED"],
+          },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      PaymentRequest: {
+        type: "object",
+        required: ["planId", "method"],
+        additionalProperties: false,
+        properties: {
+          planId: { type: "string", minLength: 1, maxLength: 100 },
+          method: { type: "string", enum: ["BINANCE", "ZELLE", "STRIPE"] },
+          reference: { type: "string", minLength: 3, maxLength: 120 },
+          proofImageId: { type: "string", pattern: "^[a-f0-9]{64}$" },
         },
       },
       Subscription: {

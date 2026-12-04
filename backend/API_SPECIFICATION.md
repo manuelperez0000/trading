@@ -327,3 +327,34 @@ negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 - **Response `200 OK`:** `UserDto` actualizado.
 ### `GET /api/v1/account/invoices/:id/download`
 - **Response `200 OK`:** `{ "download_url": "https://...", "filename": "INV-2026-1104.pdf" }`
+
+---
+
+## 7. Solicitudes de pago de membresía (`/payments`)
+
+### `POST /api/v1/payments`
+- Requiere `Authorization: Bearer <token>`. El `userId` se toma del token y
+  nunca se acepta desde el cuerpo.
+- El monto, la moneda y la descripción del plan se consultan en el backend a
+  partir de `planId`; no se confía en un monto enviado por el cliente.
+- Para Binance y Zelle se requiere una referencia (3–120 caracteres) y
+  `proofImageId`, que debe ser el hash SHA-256 de una imagen cargada primero con
+  `POST /api/v1/images` (PNG, JPG, GIF o WEBP, máximo 5 MB).
+- Métodos admitidos: `BINANCE`, `ZELLE` y `STRIPE`. Stripe solo registra una
+  solicitud pendiente; no crea un cargo ni sustituye una integración de
+  Stripe Checkout.
+
+```json
+{
+  "planId": "12",
+  "method": "BINANCE",
+  "reference": "TRANSFER-12345",
+  "proofImageId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+```
+
+- **Response `201 Created`:** `{ "body": { "payment": { ... } }, "message": "...", "status": 201 }`.
+- Todas las solicitudes se guardan como `PENDING_REVIEW`; aprobar un pago y
+  activar la membresía son procesos separados.
+- Las solicitudes inválidas responden `400`; un plan inexistente responde
+  `404` y un plan inactivo responde `409`.
