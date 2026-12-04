@@ -960,7 +960,7 @@ const openApiDocument = {
     "/subscriptions/{id}": {
       put: {
         tags: ["Suscripciones"],
-        summary: "Actualizar suscripción o vincular Machine ID (1 PC)",
+        summary: "Actualizar suscripción o vincular Machine ID",
         operationId: "updateSubscription",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -1318,6 +1318,7 @@ const openApiDocument = {
           "durationDays",
           "isActive",
           "features",
+          "botAccessEnabled",
           "botAccessType",
           "createdAt",
           "updatedAt",
@@ -1335,6 +1336,7 @@ const openApiDocument = {
           isPopular: { type: "boolean" },
           isActive: { type: "boolean" },
           features: { type: "array", items: { type: "string" } },
+          botAccessEnabled: { type: "boolean" },
           botAccessType: { type: "string" },
           allowedBotIds: { type: "array", items: { type: "string" } },
           createdAt: { type: "string", format: "date-time" },
@@ -1356,6 +1358,7 @@ const openApiDocument = {
           isPopular: { type: "boolean" },
           isActive: { type: "boolean" },
           features: { type: "array", items: { type: "string" } },
+          botAccessEnabled: { type: "boolean" },
           botAccessType: { type: "string" },
           allowedBotIds: { type: "array", items: { type: "string" } },
         },

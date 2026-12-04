@@ -38,6 +38,13 @@ function validatePlanPayload(body, isUpdate = false) {
     }
   }
 
+  if (
+    body.botAccessEnabled !== undefined &&
+    typeof body.botAccessEnabled !== "boolean"
+  ) {
+    errors.push("El acceso a los bots debe ser un valor booleano.");
+  }
+
   return errors;
 }
 

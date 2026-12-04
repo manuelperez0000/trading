@@ -49,9 +49,9 @@ const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ isOpen, onClose }) =>
   const [badgeText, setBadgeText] = useState('');
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
+  const [botAccessEnabled, setBotAccessEnabled] = useState(true);
 
   const [features, setFeatures] = useState<string[]>([
-    'Acceso completo a todos los bots del catálogo',
     '1 Licencia NinjaTrader 8 con HWID lock',
     'Configuraciones optimizadas para Prop Firms',
     'Soporte técnico preferencial',
@@ -107,6 +107,7 @@ const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ isOpen, onClose }) =>
         badgeText: badgeText.trim() || undefined,
         isPopular,
         isActive,
+        botAccessEnabled,
         features: features.filter(Boolean),
         botAccessType: 'ALL_ACCESS',
       });
@@ -258,6 +259,16 @@ const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ isOpen, onClose }) =>
             </div>
           </div>
 
+          <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-200">
+            <input
+              type="checkbox"
+              checked={botAccessEnabled}
+              onChange={(e) => setBotAccessEnabled(e.target.checked)}
+              className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500"
+            />
+            <span className="font-medium">Este plan incluye acceso a los bots</span>
+          </label>
+
           {/* Lista Dinámica de Beneficios (Features) */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
@@ -336,6 +347,7 @@ const EditPlanModal: React.FC<EditPlanModalProps> = ({ plan, isOpen, onClose }) 
   const [badgeText, setBadgeText] = useState('');
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
+  const [botAccessEnabled, setBotAccessEnabled] = useState(true);
   const [features, setFeatures] = useState<string[]>([]);
   const [newFeatureText, setNewFeatureText] = useState('');
 
@@ -349,6 +361,7 @@ const EditPlanModal: React.FC<EditPlanModalProps> = ({ plan, isOpen, onClose }) 
       setBadgeText(plan.badgeText || '');
       setIsPopular(Boolean(plan.isPopular));
       setIsActive(plan.isActive);
+      setBotAccessEnabled(plan.botAccessEnabled !== false);
       setFeatures(plan.features || []);
     }
   }, [plan]);
@@ -386,6 +399,7 @@ const EditPlanModal: React.FC<EditPlanModalProps> = ({ plan, isOpen, onClose }) 
           badgeText: badgeText.trim() || undefined,
           isPopular,
           isActive,
+          botAccessEnabled,
           features: features.filter(Boolean),
         },
       });
@@ -515,6 +529,15 @@ const EditPlanModal: React.FC<EditPlanModalProps> = ({ plan, isOpen, onClose }) 
                 className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500"
               />
               <span className="font-medium text-emerald-300">Plan Activo (Venta abierta)</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-200">
+              <input
+                type="checkbox"
+                checked={botAccessEnabled}
+                onChange={(e) => setBotAccessEnabled(e.target.checked)}
+                className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500"
+              />
+              <span className="font-medium">Acceso a los bots</span>
             </label>
           </div>
 
@@ -749,7 +772,9 @@ export const SubscriptionPlansAdminPage: React.FC = () => {
                   </div>
                   <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
                     <Zap className="h-3.5 w-3.5" />
-                    Catálogo Completo (All-Access a todos los bots)
+                    {plan.botAccessEnabled
+                      ? 'Acceso al catálogo de bots'
+                      : 'Este plan no incluye acceso a bots'}
                   </div>
                 </div>
 

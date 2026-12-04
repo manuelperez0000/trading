@@ -3,7 +3,7 @@ import pool from "../config/database.js";
 const planFields = `
   id, code, name, description, price_usd, currency,
   billing_cycle, duration_days, badge_text, is_popular,
-  is_active, features, bot_access_type, allowed_bot_ids,
+  is_active, features, bot_access_enabled, bot_access_type, allowed_bot_ids,
   created_at, updated_at
 `;
 
@@ -35,6 +35,7 @@ export function toSubscriptionPlan(row) {
     isPopular: Boolean(row.is_popular),
     isActive: row.is_active !== false,
     features: parseJsonArray(row.features),
+    botAccessEnabled: row.bot_access_enabled !== false,
     botAccessType: row.bot_access_type || "ALL_ACCESS",
     allowedBotIds: parseJsonArray(row.allowed_bot_ids),
     createdAt:
@@ -63,11 +64,16 @@ export async function initializeSubscriptionPlanTable() {
       is_popular BOOLEAN NOT NULL DEFAULT FALSE,
       is_active BOOLEAN NOT NULL DEFAULT TRUE,
       features TEXT NOT NULL DEFAULT '[]',
+      bot_access_enabled BOOLEAN NOT NULL DEFAULT TRUE,
       bot_access_type VARCHAR(32) NOT NULL DEFAULT 'ALL_ACCESS',
       allowed_bot_ids TEXT NOT NULL DEFAULT '[]',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+  await pool.query(`
+    ALTER TABLE subscription_plans
+    ADD COLUMN IF NOT EXISTS bot_access_enabled BOOLEAN NOT NULL DEFAULT TRUE
   `);
 }
 
@@ -107,9 +113,9 @@ export async function createSubscriptionPlan(planData) {
     `INSERT INTO subscription_plans (
        code, name, description, price_usd, currency,
        billing_cycle, duration_days, badge_text, is_popular,
-       is_active, features, bot_access_type, allowed_bot_ids
+       is_active, features, bot_access_enabled, bot_access_type, allowed_bot_ids
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
      RETURNING ${planFields}`,
     [
       code,
@@ -125,6 +131,9 @@ export async function createSubscriptionPlan(planData) {
       JSON.stringify(
         Array.isArray(planData.features) ? planData.features : [],
       ),
+      planData.botAccessEnabled !== undefined
+        ? Boolean(planData.botAccessEnabled)
+        : true,
       String(planData.botAccessType || "ALL_ACCESS").trim().toUpperCase(),
       JSON.stringify(
         Array.isArray(planData.allowedBotIds) ? planData.allowedBotIds : [],
@@ -150,8 +159,9 @@ export async function updateSubscriptionPlan(idOrCode, planData) {
          is_popular = $9,
          is_active = $10,
          features = $11,
-         bot_access_type = $12,
-         allowed_bot_ids = $13,
+         bot_access_enabled = $12,
+         bot_access_type = $13,
+         allowed_bot_ids = $14,
          updated_at = NOW()
      WHERE id = $1
      RETURNING ${planFields}`,
@@ -189,6 +199,9 @@ export async function updateSubscriptionPlan(idOrCode, planData) {
           ? planData.features
           : existing.features,
       ),
+      planData.botAccessEnabled !== undefined
+        ? Boolean(planData.botAccessEnabled)
+        : existing.botAccessEnabled,
       planData.botAccessType !== undefined
         ? String(planData.botAccessType).trim().toUpperCase()
         : existing.botAccessType,

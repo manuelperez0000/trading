@@ -439,11 +439,11 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                 ? 'Directorio y Gestión de Clientes'
                 : 'Control de Suscripciones y Licencias'}
             </h1>
-            <Badge variant={activeMainTab === 'USERS' ? 'sky' : 'emerald'} pulse>
+            {/* <Badge variant={activeMainTab === 'USERS' ? 'sky' : 'emerald'} pulse>
               {activeMainTab === 'USERS'
                 ? `${registeredUsers.length} Registrados`
                 : t.adminSubs.badgePolling}
-            </Badge>
+            </Badge> */}
           </div>
           <p className="mt-1 text-sm text-slate-400">
             {activeMainTab === 'USERS'
@@ -1040,7 +1040,6 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                   <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     <th className="py-3.5 px-4">{t.adminSubs.colTrader}</th>
                     <th className="py-3.5 px-4">{t.adminSubs.colLicense}</th>
-                    <th className="py-3.5 px-4">{t.adminSubs.colStrategy}</th>
                     <th className="py-3.5 px-4">{t.adminSubs.colStatus}</th>
                     <th className="py-3.5 px-4">{t.adminSubs.colLastPoll}</th>
                     <th className="py-3.5 px-4 text-right">
@@ -1051,13 +1050,13 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                 <tbody className="divide-y divide-slate-800/70 text-sm">
                   {isLoading ? (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-slate-400">
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
                         {t.adminTable.loading}
                       </td>
                     </tr>
                   ) : filteredSubscriptions.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-slate-400">
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
                         {t.adminTable.empty}
                       </td>
                     </tr>
@@ -1137,24 +1136,6 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                           </div>
                         </td>
 
-                        {/* Cobertura de Membresía y Telemetría */}
-                        <td className="py-4 px-4">
-                          <div className="font-semibold text-emerald-300 text-xs">
-                            ✓ Catálogo Completo de Bots
-                          </div>
-                          <div className="mt-1 flex items-center gap-2">
-                            <Badge variant="slate">{sub.instrument}</Badge>
-                            <span
-                              className={`text-xs font-mono font-semibold ${sub.dailyPnlUsd >= 0
-                                  ? 'text-emerald-400'
-                                  : 'text-rose-400'
-                                }`}
-                            >
-                              {formatUsd(sub.dailyPnlUsd, true)} {t.adminTable.today}
-                            </span>
-                          </div>
-                        </td>
-
                         {/* Estado de Sincronización con NinjaTrader */}
                         <td className="py-4 px-4">
                           <div className="flex flex-col items-start gap-1">
@@ -1185,9 +1166,9 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                           <div className="text-xs font-medium text-slate-200 tabular-nums">
                             {formatRelativeTime(sub.lastHeartbeatAt)}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400 tabular-nums">
+                          {/* <div className="text-[11px] font-mono text-slate-400 tabular-nums">
                             {t.adminTable.latency} {sub.lastLatencyMs} ms
-                          </div>
+                          </div> */}
                         </td>
 
                         {/* Acciones Remotas Compactas con Tooltips */}

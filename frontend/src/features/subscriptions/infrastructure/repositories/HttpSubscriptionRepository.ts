@@ -124,7 +124,7 @@ export class HttpSubscriptionRepository implements ISubscriptionRepository {
       const rawList = Array.isArray(res)
         ? res
         : res?.body?.subscriptions ?? res?.subscriptions;
-      if (Array.isArray(rawList) && rawList.length > 0) {
+      if (Array.isArray(rawList)) {
         const domainList = rawList.map((item: unknown) =>
           SubscriptionMapper.toDomain(item)
         );
@@ -313,16 +313,9 @@ export class HttpSubscriptionRepository implements ISubscriptionRepository {
   }
 
   public async deleteSubscription(id: string): Promise<boolean> {
-    const currentList = getStoredSubscriptions();
-    const filtered = currentList.filter((s) => s.id !== id);
+    await httpClient.delete(`/subscriptions/${id}`);
+    const filtered = getStoredSubscriptions().filter((s) => s.id !== id);
     saveStoredSubscriptions(filtered);
-
-    try {
-      await httpClient.delete(`/subscriptions/${id}`);
-    } catch {
-      // eliminado local exitoso
-    }
-
     return true;
   }
 

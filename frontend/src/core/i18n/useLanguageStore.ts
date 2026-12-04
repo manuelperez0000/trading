@@ -44,8 +44,7 @@ export const translations = {
     adminSubs: {
       title: 'Gestión de Clientes & Suscripciones',
       badgePolling: 'Polling HTTP Activo',
-      subtitle:
-        'Supervisa los clientes registrados, crea y edita sus suscripciones y administra sus licencias de NinjaTrader 8.',
+      subtitle:'Supervisa los clientes registrados, crea y edita sus suscripciones y administra sus licencias de NinjaTrader 8.',
       globalKillSwitch: 'Kill-Switch Global (Apagar Todas)',
       enableAll: 'Habilitar Todas las Instancias',
       kpiAuthorizedTitle: 'Suscripciones Autorizadas',
@@ -67,9 +66,9 @@ export const translations = {
       colLicense: 'Licencia & Hardware ID',
       colStrategy: 'Estrategia & Mercado',
       colStatus: 'Estado en NinjaTrader',
-      colLastPoll: 'Último Poll HTTP',
+      colLastPoll: 'Última conexión',
       colActions: 'Interruptor Remoto & Pruebas',
-      statusLive: 'OPERANDO EN VIVO',
+      statusLive: 'OPERANDO',
       statusPaused: 'DETENIDO POR ADMIN',
       statusBlocked: 'BLOQUEO SEGURIDAD',
       statusOffline: 'SIN CONEXIÓN',
@@ -181,7 +180,7 @@ export const translations = {
     },
     adminTable: {
       account: 'Cuenta:',
-      unbound: 'SIN VINCULAR (Auto-Bind)',
+      unbound: 'SIN VINCULAR',
       today: 'hoy',
       latency: 'Latencia:',
       loading: 'Cargando telemetría de suscripciones...',

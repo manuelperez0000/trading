@@ -112,7 +112,7 @@ router.post(
       const updated = await updateSubscriptionRecord(req.params.id, {
         boundMachineId: null,
         statusNote:
-          "Machine ID liberado. Listo para vincular nueva computadora única (1 PC).",
+          "Sin maquina vinculada.",
       });
       if (!updated) {
         return responser.error({

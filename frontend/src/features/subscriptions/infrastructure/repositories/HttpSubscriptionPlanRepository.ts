@@ -15,7 +15,12 @@ function getStoredPlans(): SubscriptionPlan[] {
       return [];
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.map((plan) => ({
+          ...plan,
+          botAccessEnabled: typeof plan.botAccessEnabled === 'boolean' ? plan.botAccessEnabled : true,
+        }))
+      : [];
   } catch {
     return [];
   }
@@ -37,8 +42,12 @@ export class HttpSubscriptionPlanRepository implements ISubscriptionPlanReposito
         ? res
         : res?.body?.plans ?? res?.plans;
       if (Array.isArray(rawList)) {
-        saveStoredPlans(rawList);
-        return rawList;
+        const plans = rawList.map((plan) => ({
+          ...plan,
+          botAccessEnabled: typeof plan.botAccessEnabled === 'boolean' ? plan.botAccessEnabled : true,
+        }));
+        saveStoredPlans(plans);
+        return plans;
       }
     } catch {
       // fallback a almacenamiento local persistente
@@ -70,6 +79,7 @@ export class HttpSubscriptionPlanRepository implements ISubscriptionPlanReposito
       isPopular: Boolean(input.isPopular),
       isActive: input.isActive !== undefined ? Boolean(input.isActive) : true,
       features: (input.features || []).map((f: string) => f.trim()).filter(Boolean),
+      botAccessEnabled: input.botAccessEnabled ?? true,
       botAccessType: input.botAccessType || 'ALL_ACCESS',
       allowedBotIds: input.allowedBotIds || [],
       createdAt: now,
@@ -126,6 +136,7 @@ export class HttpSubscriptionPlanRepository implements ISubscriptionPlanReposito
         input.features !== undefined
           ? input.features.map((f: string) => f.trim()).filter(Boolean)
           : existing.features,
+      botAccessEnabled: input.botAccessEnabled ?? existing.botAccessEnabled,
       botAccessType: input.botAccessType ?? existing.botAccessType,
       allowedBotIds: input.allowedBotIds ?? existing.allowedBotIds,
       updatedAt: new Date().toISOString(),

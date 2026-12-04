@@ -76,6 +76,7 @@ export const LandingPricing: React.FC = () => {
       durationDays: 30,
       billingCycle: 'MONTHLY' as const,
       isPopular: false,
+      botAccessEnabled: true,
       features: [
         lang === 'es'
           ? 'Acceso TOTAL e ILIMITADO a todos los bots (Proton, Nova y Pulsar)'
@@ -112,6 +113,7 @@ export const LandingPricing: React.FC = () => {
       durationDays: 365,
       billingCycle: 'ANNUAL' as const,
       isPopular: true,
+      botAccessEnabled: true,
       features: [
         lang === 'es'
           ? 'Acceso TOTAL e ILIMITADO a todo el catálogo actual y futuros bots'
@@ -238,6 +240,11 @@ export const LandingPricing: React.FC = () => {
                   <div>
                     <h3 className="text-xl font-bold text-white">{plan.name}</h3>
                     <p className="text-xs text-slate-400 mt-1">{plan.description}</p>
+                    <p className={`text-xs font-semibold mt-2 ${plan.botAccessEnabled ? 'text-emerald-400' : 'text-slate-400'}`}>
+                      {plan.botAccessEnabled
+                        ? (lang === 'es' ? 'Incluye acceso a los bots' : 'Includes bot access')
+                        : (lang === 'es' ? 'No incluye acceso a los bots' : 'Does not include bot access')}
+                    </p>
                   </div>
 
                   <div>

@@ -91,7 +91,7 @@ const PurchaseGateModal: React.FC<PurchaseGateModalProps> = ({
   const { data: allCatalogBots = [] } = useBotsQuery();
   const createSubscriptionMutation = useCreateSubscriptionMutation();
 
-  const activePlans = dynamicPlans.filter((p) => p.isActive);
+  const activePlans = dynamicPlans.filter((p) => p.isActive && p.botAccessEnabled);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [riskProfile, setRiskProfile] = useState<'LUCID' | 'MFFU' | 'TRADEIFY' | 'LIVE'>('LUCID');
 

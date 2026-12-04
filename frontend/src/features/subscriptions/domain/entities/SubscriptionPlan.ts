@@ -20,6 +20,7 @@ export interface SubscriptionPlan {
   isPopular?: boolean;
   isActive: boolean;
   features: string[];
+  botAccessEnabled: boolean;
   botAccessType: PlanBotAccessType;
   allowedBotIds?: string[];
   createdAt: string;
@@ -38,6 +39,7 @@ export interface CreateSubscriptionPlanInput {
   isPopular?: boolean;
   isActive?: boolean;
   features: string[];
+  botAccessEnabled?: boolean;
   botAccessType?: PlanBotAccessType;
   allowedBotIds?: string[];
 }
@@ -53,6 +55,7 @@ export interface UpdateSubscriptionPlanInput {
   isPopular?: boolean;
   isActive?: boolean;
   features?: string[];
+  botAccessEnabled?: boolean;
   botAccessType?: PlanBotAccessType;
   allowedBotIds?: string[];
 }
