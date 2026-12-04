@@ -12,6 +12,10 @@ const app = express();
 const frontendDirectory = fileURLToPath(new URL("../frontend/dist", import.meta.url));
 
 app.use(cors());
+app.use(
+  "/api/v1/payments/stripe/webhook",
+  express.raw({ type: "application/json" }),
+);
 app.use(express.json({ limit: "1mb" }));
 app.get("/api-docs.json", (req, res) => res.json(openApiDocument));
 app.use(

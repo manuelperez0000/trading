@@ -4,6 +4,7 @@ import type { UserProfileData } from '@features/account/domain/entities/Billing'
 
 export const BILLING_SUMMARY_QUERY_KEY = ['account', 'billing-summary'] as const;
 export const INVOICES_QUERY_KEY = ['account', 'invoices'] as const;
+export const PAYMENTS_QUERY_KEY = ['account', 'payments'] as const;
 export const USER_PROFILE_QUERY_KEY = ['account', 'profile'] as const;
 
 export function useBillingSummaryQuery() {
@@ -17,6 +18,13 @@ export function useInvoicesQuery() {
   return useQuery({
     queryKey: INVOICES_QUERY_KEY,
     queryFn: () => container.getInvoicesUseCase.execute(),
+  });
+}
+
+export function usePaymentsQuery() {
+  return useQuery({
+    queryKey: PAYMENTS_QUERY_KEY,
+    queryFn: () => container.getPaymentsUseCase.execute(),
   });
 }
 

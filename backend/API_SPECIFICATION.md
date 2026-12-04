@@ -332,6 +332,11 @@ negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 
 ## 7. Solicitudes de pago de membresía (`/payments`)
 
+### `GET /api/v1/payments`
+- Requiere `Authorization: Bearer <token>`.
+- Devuelve los últimos 100 pagos del usuario autenticado, ordenados del más
+  reciente al más antiguo. Incluye pagos aprobados y solicitudes pendientes.
+
 ### `POST /api/v1/payments`
 - Requiere `Authorization: Bearer <token>`. El `userId` se toma del token y
   nunca se acepta desde el cuerpo.
@@ -340,9 +345,8 @@ negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 - Para Binance y Zelle se requiere una referencia (3–120 caracteres) y
   `proofImageId`, que debe ser el hash SHA-256 de una imagen cargada primero con
   `POST /api/v1/images` (PNG, JPG, GIF o WEBP, máximo 5 MB).
-- Métodos admitidos: `BINANCE`, `ZELLE` y `STRIPE`. Stripe solo registra una
-  solicitud pendiente; no crea un cargo ni sustituye una integración de
-  Stripe Checkout.
+- Métodos admitidos: `BINANCE` y `ZELLE`. Las transferencias quedan pendientes
+  de revisión; Stripe debe iniciarse con `POST /api/v1/payments/checkout`.
 
 ```json
 {
@@ -358,3 +362,41 @@ negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
   activar la membresía son procesos separados.
 - Las solicitudes inválidas responden `400`; un plan inexistente responde
   `404` y un plan inactivo responde `409`.
+
+### `POST /api/v1/payments/checkout`
+- Requiere `Authorization: Bearer <token>` y recibe únicamente `planId`.
+- Requiere `STRIPE_WEBHOOK_SECRET` configurado en el backend. Si falta, devuelve
+  `503` antes de crear la sesión para evitar aceptar pagos que no puedan
+  registrarse.
+- Acepta una cabecera `Idempotency-Key` UUID para repetir la misma petición sin
+  crear sesiones Checkout duplicadas.
+- El backend crea una sesión integrada de Stripe Checkout en modo de pago
+  único y en USD. El precio y los metadatos de acceso se obtienen del plan
+  almacenado en el servidor.
+- Devuelve `body.clientSecret`, `body.publishableKey` y
+  `body.checkoutSessionId` para montar el Payment Element en el modal y consultar
+  el pago en el historial. Stripe procesa los datos de tarjeta; la aplicación
+  nunca recibe ni almacena el número completo o el CVC.
+- El pago y la activación del acceso ocurren desde el webhook firmado de Stripe,
+  no desde la página de retorno.
+- Cuando Stripe confirma el pago, se activa la membresía y el registro en la
+  tabla `payments` permanece en `PENDING_REVIEW` para que ese estado se refleje
+  en el historial de facturación.
+- La base de datos conserva el importe, estado, identificadores de Checkout y
+  PaymentIntent, marca de tarjeta y últimos cuatro dígitos.
+
+### `POST /api/v1/payments/checkout/confirm`
+- Requiere `Authorization: Bearer <token>` y recibe `checkoutSessionId`.
+- El backend consulta la sesión directamente a Stripe, valida que pertenezca al
+  usuario autenticado y, si figura pagada, persiste el pago pendiente y activa
+  la membresía. Es idempotente y permite recuperar confirmaciones si el webhook
+  tarda en llegar.
+
+### `POST /api/v1/payments/stripe/webhook`
+- Configurar Stripe para enviar `checkout.session.completed` y
+  `checkout.session.async_payment_succeeded` a esta ruta.
+- Requiere `STRIPE_WEBHOOK_SECRET`; la firma se valida sobre el cuerpo HTTP
+  original. Los eventos repetidos no duplican el pago ni la membresía.
+- Para pruebas locales, usa `stripe listen --forward-to
+  localhost:3000/api/v1/payments/stripe/webhook` y configura el `whsec_...`
+  que Stripe CLI muestra como `STRIPE_WEBHOOK_SECRET`.

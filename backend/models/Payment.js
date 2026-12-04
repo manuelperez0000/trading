@@ -1,8 +1,12 @@
 import pool from "../config/database.js";
+import withTransaction from "./transaction.js";
+import { createSubscriptionRecordInTransaction } from "./Subscription.js";
 
 const paymentFields = `
   id, user_id, subscription_plan_id, payment_method, amount, currency,
   payment_for, description, reference, proof_image_id, status,
+  stripe_checkout_session_id, stripe_payment_intent_id,
+  card_brand, card_last4,
   created_at, updated_at
 `;
 
@@ -36,6 +40,9 @@ export function toPaymentResponse(row) {
     description: row.description,
     reference: row.reference || null,
     proofImageId: row.proof_image_id || null,
+    cardBrand: row.card_brand || null,
+    cardLast4: row.card_last4 || null,
+    stripeCheckoutSessionId: row.stripe_checkout_session_id || null,
     status: row.status,
     createdAt:
       row.created_at instanceof Date
@@ -65,6 +72,10 @@ export async function initializePaymentTable() {
       proof_image_id VARCHAR(64),
       status VARCHAR(24) NOT NULL DEFAULT 'PENDING_REVIEW'
         CHECK (status IN ('PENDING_REVIEW', 'APPROVED', 'REJECTED')),
+      stripe_checkout_session_id TEXT,
+      stripe_payment_intent_id TEXT,
+      card_brand VARCHAR(40),
+      card_last4 VARCHAR(4),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (
@@ -77,6 +88,17 @@ export async function initializePaymentTable() {
         (payment_method = 'STRIPE' AND proof_image_id IS NULL)
       )
     )
+  `);
+  await pool.query(`
+    ALTER TABLE payments
+      ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT,
+      ADD COLUMN IF NOT EXISTS stripe_payment_intent_id TEXT,
+      ADD COLUMN IF NOT EXISTS card_brand VARCHAR(40),
+      ADD COLUMN IF NOT EXISTS card_last4 VARCHAR(4)
+  `);
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS payments_stripe_checkout_session_id_uidx
+    ON payments (stripe_checkout_session_id)
   `);
   await pool.query(`
     CREATE INDEX IF NOT EXISTS payments_user_created_idx
@@ -109,4 +131,68 @@ export async function createPaymentRecord(data) {
     ],
   );
   return toPaymentResponse(rows[0]);
+}
+
+export async function findPaymentsByUserId(userId) {
+  const { rows } = await pool.query(
+    `SELECT ${paymentFields}
+     FROM payments
+     WHERE user_id = $1
+     ORDER BY created_at DESC, id DESC
+     LIMIT 100`,
+    [userId],
+  );
+  return rows.map(toPaymentResponse);
+}
+
+export async function findStripePaymentBySessionId(userId, checkoutSessionId) {
+  const { rows } = await pool.query(
+    `SELECT ${paymentFields}
+     FROM payments
+     WHERE user_id = $1 AND stripe_checkout_session_id = $2
+     LIMIT 1`,
+    [userId, checkoutSessionId],
+  );
+  return toPaymentResponse(rows[0]);
+}
+
+export async function recordStripeCheckoutCompletion(data) {
+  return withTransaction(async (client) => {
+    const { rows } = await client.query(
+      `INSERT INTO payments (
+         user_id, subscription_plan_id, payment_method, amount, currency,
+         payment_for, description, status, stripe_checkout_session_id,
+         stripe_payment_intent_id, card_brand, card_last4
+       )
+       VALUES ($1, $2, 'STRIPE', $3, $4, $5::jsonb, $6, 'PENDING_REVIEW', $7, $8, $9, $10)
+       ON CONFLICT (stripe_checkout_session_id) DO NOTHING
+       RETURNING ${paymentFields}`,
+      [
+        data.userId,
+        data.subscriptionPlanId,
+        data.amount,
+        data.currency,
+        JSON.stringify(data.paymentFor),
+        data.description,
+        data.checkoutSessionId,
+        data.paymentIntentId,
+        data.cardBrand,
+        data.cardLast4,
+      ],
+    );
+
+    if (!rows[0]) {
+      return { duplicate: true };
+    }
+
+    const subscription = await createSubscriptionRecordInTransaction(
+      client,
+      data.subscription,
+    );
+    return {
+      duplicate: false,
+      payment: toPaymentResponse(rows[0]),
+      subscription,
+    };
+  });
 }

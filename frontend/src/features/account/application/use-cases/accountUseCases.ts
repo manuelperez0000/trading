@@ -1,4 +1,5 @@
 import type {
+  BillingPayment,
   BillingSummary,
   Invoice,
   UserProfileData,
@@ -10,6 +11,13 @@ export class GetBillingSummaryUseCase {
   constructor(private readonly repository: IAccountRepository) {}
   public async execute(): Promise<BillingSummary> {
     return this.repository.getBillingSummary();
+  }
+}
+
+export class GetPaymentsUseCase {
+  constructor(private readonly repository: IAccountRepository) {}
+  public async execute(): Promise<BillingPayment[]> {
+    return this.repository.getPayments();
   }
 }
 

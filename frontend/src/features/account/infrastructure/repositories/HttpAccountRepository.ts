@@ -1,5 +1,6 @@
-import { httpClient } from '@core/http/httpClient';
+import { httpClient, type ApiResponse } from '@core/http/httpClient';
 import type {
+  BillingPayment,
   BillingSummary,
   Invoice,
   UserProfileData,
@@ -10,6 +11,18 @@ import { AccountMapper } from '@features/account/infrastructure/mappers/AccountM
 import { AuthMapper } from '@features/auth/infrastructure/mappers/AuthMapper';
 
 export class HttpAccountRepository implements IAccountRepository {
+  public async getPayments(): Promise<BillingPayment[]> {
+    const response = await httpClient.get<ApiResponse<{ payments: unknown[] }>>(
+      '/payments'
+    );
+    if (!Array.isArray(response.body?.payments)) {
+      throw new Error('The payments API returned an invalid response.');
+    }
+    return response.body.payments.map((item) =>
+      AccountMapper.paymentToDomain(item)
+    );
+  }
+
   public async getBillingSummary(): Promise<BillingSummary> {
     try {
       const raw = await httpClient.get<unknown>('/account/billing-summary');

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Building2,
   AlertTriangle,
@@ -8,7 +8,6 @@ import {
   Download,
   ExternalLink,
   FileSignature,
-  FileText,
   MapPin,
   RefreshCcw,
   ShieldCheck,
@@ -17,6 +16,7 @@ import {
   X,
   Wallet,
 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { container } from '@app/di/container';
 import { env } from '@core/config/env';
 import { httpClient, type ApiResponse } from '@core/http/httpClient';
@@ -35,13 +35,12 @@ import { formatUsd } from '@shared/utils/formatters';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
 import { useSubscriptionPlansQuery } from '@features/subscriptions/application/hooks/useSubscriptionPlans';
 import type { SubscriptionPlan } from '@features/subscriptions/domain/entities/SubscriptionPlan';
+import { StripePaymentForm } from '@features/account/presentation/components/StripePaymentForm';
 import paymentMethods from '@shared/utils/paymentMethods.json';
 import {
-  useBillingSummaryQuery,
-  useDownloadInvoicePdfMutation,
-  useInvoicesQuery,
   useUpdateUserProfileMutation,
   useUserProfileQuery,
+  usePaymentsQuery,
 } from '@features/account/application/hooks/useAccount';
 
 const useDateLocale = () => {
@@ -246,6 +245,7 @@ type MembershipPaymentMethod = 'binance' | 'zelle' | 'stripe';
 
 export const MyLicensesPage: React.FC = () => {
   const { lang } = useI18n();
+  const navigate = useNavigate();
   const { data: plans = [], isLoading, error } = useSubscriptionPlansQuery();
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
@@ -255,14 +255,48 @@ export const MyLicensesPage: React.FC = () => {
   const [proofImageUrl, setProofImageUrl] = useState('');
   const [isUploadingProof, setIsUploadingProof] = useState(false);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+  const [isCreatingStripeCheckout, setIsCreatingStripeCheckout] = useState(false);
+  const [stripeCheckout, setStripeCheckout] = useState<{
+    clientSecret: string;
+    publishableKey: string;
+    checkoutSessionId: string;
+  } | null>(null);
+  const [stripeCheckoutError, setStripeCheckoutError] = useState<string | null>(
+    null
+  );
+  const [paymentNotice, setPaymentNotice] = useState<'cancelled' | null>(null);
+  const stripeIdempotencyKeyRef = useRef<string | null>(null);
   const availablePlans = plans.filter((plan) => plan.isActive);
   const isSpanish = lang === 'es';
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const paymentResult = url.searchParams.get('payment');
+    if (paymentResult === 'processing') {
+      const sessionId =
+        url.searchParams.get('session_id') ||
+        sessionStorage.getItem('stripe_checkout_session_id');
+      if (sessionId) {
+        sessionStorage.setItem('stripe_checkout_session_id', sessionId);
+      }
+      const billingSearch = new URLSearchParams({ payment: 'processing' });
+      if (sessionId) billingSearch.set('session_id', sessionId);
+      navigate(`/billing?${billingSearch.toString()}`, { replace: true });
+      return;
+    }
+    if (paymentResult === 'cancelled') {
+      setPaymentNotice('cancelled');
+      url.searchParams.delete('payment');
+      url.searchParams.delete('session_id');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [navigate]);
+
   const canSubmitPayment =
     Boolean(selectedPaymentMethod) &&
+    selectedPaymentMethod !== 'stripe' &&
     !isUploadingProof &&
     !isSubmittingPayment &&
-    (selectedPaymentMethod === 'stripe' ||
-      Boolean(paymentReference.trim() && proofImageId));
+    Boolean(paymentReference.trim() && proofImageId);
 
   const billingCycleLabel = (cycle: SubscriptionPlan['billingCycle']) => {
     const labels: Record<SubscriptionPlan['billingCycle'], string> = {
@@ -276,7 +310,10 @@ export const MyLicensesPage: React.FC = () => {
   };
 
   const closePaymentModal = () => {
-    if (isUploadingProof || isSubmittingPayment) return;
+    if (isUploadingProof || isSubmittingPayment || isCreatingStripeCheckout) return;
+    stripeIdempotencyKeyRef.current = null;
+    setStripeCheckout(null);
+    setStripeCheckoutError(null);
     setSelectedPlan(null);
     setSelectedPaymentMethod(null);
     setPaymentReference('');
@@ -368,13 +405,56 @@ export const MyLicensesPage: React.FC = () => {
     }
   };
 
+  const createStripeCheckout = async (plan: SubscriptionPlan) => {
+    setIsCreatingStripeCheckout(true);
+    setStripeCheckoutError(null);
+    stripeIdempotencyKeyRef.current ??= crypto.randomUUID();
+    try {
+      const response = await httpClient.post<
+        ApiResponse<{
+          clientSecret: string;
+          publishableKey: string;
+          checkoutSessionId: string;
+        }>
+      >(
+        '/payments/checkout',
+        { planId: plan.id },
+        {
+          headers: {
+            'Idempotency-Key': stripeIdempotencyKeyRef.current,
+          },
+        }
+      );
+      if (
+        !response.body?.clientSecret ||
+        !response.body.publishableKey ||
+        !response.body.checkoutSessionId
+      ) {
+        throw new Error(
+          isSpanish
+            ? 'El servidor no pudo preparar el formulario de pago de Stripe.'
+            : 'The server could not prepare the Stripe payment form.'
+        );
+      }
+      setStripeCheckout(response.body);
+    } catch (checkoutError) {
+      setStripeCheckoutError(
+        checkoutError instanceof Error
+          ? checkoutError.message
+          : isSpanish
+            ? 'No se pudo conectar con Stripe. Inténtalo de nuevo.'
+            : 'Could not connect to Stripe. Please try again.'
+      );
+    } finally {
+      setIsCreatingStripeCheckout(false);
+    }
+  };
+
   const handleSubmitPayment = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedPlan || !selectedPaymentMethod) return;
-    if (
-      selectedPaymentMethod !== 'stripe' &&
-      (!paymentReference.trim() || !proofImageId)
-    ) {
+    if (selectedPaymentMethod === 'stripe') return;
+    if (!paymentReference.trim() || !proofImageId) {
       toast.danger(
         isSpanish ? 'Faltan datos del pago' : 'Payment details are missing',
         isSpanish
@@ -386,11 +466,7 @@ export const MyLicensesPage: React.FC = () => {
 
     setIsSubmittingPayment(true);
     try {
-      const method = {
-        binance: 'BINANCE',
-        zelle: 'ZELLE',
-        stripe: 'STRIPE',
-      }[selectedPaymentMethod];
+      const method = selectedPaymentMethod === 'binance' ? 'BINANCE' : 'ZELLE';
       const response = await httpClient.post<
         ApiResponse<{ payment: { id: string } }>
       >('/payments', {
@@ -431,6 +507,26 @@ export const MyLicensesPage: React.FC = () => {
     }
   };
 
+  const handleStripePaymentComplete = () => {
+    const checkoutSessionId = stripeCheckout?.checkoutSessionId;
+    if (checkoutSessionId) {
+      sessionStorage.setItem(
+        'stripe_checkout_session_id',
+        checkoutSessionId
+      );
+    }
+    stripeIdempotencyKeyRef.current = null;
+    setStripeCheckout(null);
+    setStripeCheckoutError(null);
+    setSelectedPlan(null);
+    setSelectedPaymentMethod(null);
+    const billingSearch = new URLSearchParams({ payment: 'processing' });
+    if (checkoutSessionId) {
+      billingSearch.set('session_id', checkoutSessionId);
+    }
+    navigate(`/billing?${billingSearch.toString()}`);
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -443,6 +539,17 @@ export const MyLicensesPage: React.FC = () => {
             : 'Choose a membership and select your payment method.'}
         </p>
       </div>
+
+      {paymentNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm text-slate-300"
+        >
+          {isSpanish
+            ? 'El pago se canceló. No se realizó ningún cargo.'
+            : 'Checkout was cancelled. No payment was made.'}
+        </div>
+      )}
 
       {isLoading ? (
         <Card className="p-8 text-center text-sm text-slate-400">
@@ -528,6 +635,9 @@ export const MyLicensesPage: React.FC = () => {
                 variant="primary"
                 className="w-full justify-center"
                 onClick={() => {
+                  stripeIdempotencyKeyRef.current = null;
+                  setStripeCheckout(null);
+                  setStripeCheckoutError(null);
                   setSelectedPlan(plan);
                   setSelectedPaymentMethod(null);
                   setPaymentReference('');
@@ -568,7 +678,11 @@ export const MyLicensesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={closePaymentModal}
-                disabled={isUploadingProof || isSubmittingPayment}
+                disabled={
+                  isUploadingProof ||
+                  isSubmittingPayment ||
+                  isCreatingStripeCheckout
+                }
                 aria-label={isSpanish ? 'Cerrar' : 'Close'}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
               >
@@ -610,12 +724,19 @@ export const MyLicensesPage: React.FC = () => {
                     aria-pressed={selectedPaymentMethod === method.id}
                     onClick={() => {
                       if (selectedPaymentMethod !== method.id) {
+                        stripeIdempotencyKeyRef.current = null;
+                        setStripeCheckout(null);
+                        setStripeCheckoutError(null);
                         setPaymentReference('');
                         setProofImageId('');
                         setProofImageUrl('');
                       }
                       setSelectedPaymentMethod(method.id);
+                      if (method.id === 'stripe' && selectedPlan) {
+                        void createStripeCheckout(selectedPlan);
+                      }
                     }}
+                    disabled={isCreatingStripeCheckout || isSubmittingPayment}
                     className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors ${
                       selectedPaymentMethod === method.id
                         ? 'border-amber-400 bg-amber-500/10 text-white'
@@ -742,16 +863,52 @@ export const MyLicensesPage: React.FC = () => {
               )}
 
               {selectedPaymentMethod === 'stripe' && (
-                <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
+                <div className="space-y-4 rounded-xl border border-slate-700 bg-slate-950/60 p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <ShieldCheck className="h-4 w-4 text-emerald-400" />
                     {isSpanish ? 'Pago con tarjeta mediante Stripe' : 'Card payment with Stripe'}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-400">
                     {isSpanish
-                      ? 'Stripe Checkout aún no está conectado. Esta acción solo registra una solicitud pendiente; no se realizará ningún cargo ni debes introducir datos de tarjeta aquí.'
-                      : 'Stripe Checkout is not connected yet. This only records a pending request; no charge will be made and you should not enter card details here.'}
+                      ? 'Completa el pago seguro aquí. Stripe procesa los datos de tu tarjeta; solo guardamos el estado del pago, la marca y los últimos cuatro dígitos.'
+                      : 'Complete your secure payment here. Stripe processes your card details; we only store payment status, card brand, and last four digits.'}
                   </p>
+                  {isCreatingStripeCheckout && (
+                    <p className="text-sm text-slate-400" role="status">
+                      {isSpanish
+                        ? 'Preparando el pago...'
+                        : 'Preparing payment...'}
+                    </p>
+                  )}
+                  {stripeCheckoutError && (
+                    <div className="space-y-3" role="alert">
+                      <p className="text-sm text-rose-300">
+                        {stripeCheckoutError}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={isCreatingStripeCheckout}
+                        onClick={() => {
+                          if (selectedPlan) {
+                            void createStripeCheckout(selectedPlan);
+                          }
+                        }}
+                      >
+                        {isSpanish ? 'Intentar de nuevo' : 'Try again'}
+                      </Button>
+                    </div>
+                  )}
+                  {stripeCheckout && (
+                    <StripePaymentForm
+                      clientSecret={stripeCheckout.clientSecret}
+                      publishableKey={stripeCheckout.publishableKey}
+                      isSpanish={isSpanish}
+                      isSubmitting={isSubmittingPayment}
+                      onSubmittingChange={setIsSubmittingPayment}
+                      onPaymentComplete={handleStripePaymentComplete}
+                    />
+                  )}
                 </div>
               )}
 
@@ -833,10 +990,10 @@ export const MyLicensesPage: React.FC = () => {
               <p className="text-center text-[11px] text-slate-500">
                 {isSpanish
                   ? selectedPaymentMethod === 'stripe'
-                    ? 'La solicitud se guardará como pendiente; no se cobrará ni activará la membresía.'
+                    ? 'La membresía se activará cuando Stripe confirme el pago mediante el webhook.'
                     : 'El pago queda pendiente de verificación. La membresía no se activa hasta su aprobación.'
                   : selectedPaymentMethod === 'stripe'
-                    ? 'The request will be saved as pending; no charge or membership activation will occur.'
+                    ? 'Membership access activates after Stripe confirms payment through the webhook.'
                     : 'Payment remains pending review. Membership access is not activated until approval.'}
               </p>
               </div>
@@ -846,24 +1003,24 @@ export const MyLicensesPage: React.FC = () => {
                   type="button"
                   variant="secondary"
                   onClick={closePaymentModal}
-                  disabled={isUploadingProof || isSubmittingPayment}
+                  disabled={
+                    isUploadingProof ||
+                    isSubmittingPayment ||
+                    isCreatingStripeCheckout
+                  }
                 >
                   {isSpanish ? 'Cerrar' : 'Close'}
                 </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={!canSubmitPayment}
-                  isLoading={isSubmittingPayment}
-                >
-                  {selectedPaymentMethod === 'stripe'
-                    ? isSpanish
-                      ? 'Registrar solicitud'
-                      : 'Register request'
-                    : isSpanish
-                      ? 'Registrar pago'
-                      : 'Submit payment'}
-                </Button>
+                {selectedPaymentMethod !== 'stripe' && (
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={!canSubmitPayment}
+                    isLoading={isSubmittingPayment}
+                  >
+                    {isSpanish ? 'Registrar pago' : 'Submit payment'}
+                  </Button>
+                )}
               </footer>
             </form>
           </section>
@@ -878,15 +1035,111 @@ export const MyLicensesPage: React.FC = () => {
 /* -------------------------------------------------------------------------- */
 
 export const BillingHistoryPage: React.FC = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const dateLocale = useDateLocale();
-  const { data: invoices = [], isLoading: isLoadingInvoices } = useInvoicesQuery();
-  const { data: summary, isLoading: isLoadingSummary } = useBillingSummaryQuery();
-  const downloadPdfMutation = useDownloadInvoicePdfMutation();
+  const { data: payments = [], isLoading, error, refetch } = usePaymentsQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sessionId = searchParams.get('session_id');
+  const isStripeReturn = searchParams.get('payment') === 'processing';
+  const [verificationTimedOut, setVerificationTimedOut] = useState(false);
+  const sessionPayment = sessionId
+    ? payments.find(
+        (payment) => payment.stripeCheckoutSessionId === sessionId
+      )
+    : undefined;
+  const [confirmationError, setConfirmationError] = useState<string | null>(null);
+  const processedPayments = payments.filter(
+    (payment) =>
+      payment.status === 'APPROVED' ||
+      (payment.method === 'STRIPE' && payment.status === 'PENDING_REVIEW')
+  );
+  const totalPaid = processedPayments.reduce(
+    (sum, payment) => sum + payment.amount,
+    0
+  );
 
-  const totalBilled =
-    summary?.totalBilled2026Usd ??
-    invoices.reduce((sum, inv) => sum + inv.amountUsd, 0);
+  useEffect(() => {
+    if (sessionId) return;
+    const storedSessionId = sessionStorage.getItem(
+      'stripe_checkout_session_id'
+    );
+    if (!storedSessionId) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set('payment', 'processing');
+        next.set('session_id', storedSessionId);
+        return next;
+      },
+      { replace: true }
+    );
+  }, [sessionId, setSearchParams]);
+
+  useEffect(() => {
+    if (!sessionId || !isStripeReturn || sessionPayment) return;
+
+    let isCancelled = false;
+    httpClient
+      .post<ApiResponse<{ confirmed: boolean }>>(
+        '/payments/checkout/confirm',
+        { checkoutSessionId: sessionId }
+      )
+      .then((response) => {
+        if (isCancelled || !response.body?.confirmed) return;
+        setConfirmationError(null);
+        void refetch();
+      })
+      .catch((error: unknown) => {
+        if (isCancelled) return;
+        setConfirmationError(
+          error instanceof Error
+            ? error.message
+            : lang === 'es'
+              ? 'No se pudo verificar el pago con Stripe.'
+              : 'Could not verify the payment with Stripe.'
+        );
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isStripeReturn, lang, refetch, sessionId, sessionPayment]);
+
+  useEffect(() => {
+    if (!sessionId || !isStripeReturn) return;
+
+    const clearCheckoutParams = () => {
+      sessionStorage.removeItem('stripe_checkout_session_id');
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.delete('payment');
+          next.delete('session_id');
+          return next;
+        },
+        { replace: true }
+      );
+    };
+
+    if (sessionPayment) {
+      clearCheckoutParams();
+      return;
+    }
+
+    let attempts = 0;
+    const intervalId = window.setInterval(() => {
+      attempts += 1;
+      if (attempts >= 20) {
+        setVerificationTimedOut(true);
+        window.clearInterval(intervalId);
+        clearCheckoutParams();
+        return;
+      }
+      void refetch();
+    }, 3000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isStripeReturn, refetch, sessionId, sessionPayment, setSearchParams]);
 
   const formatDate = (iso: string) => {
     try {
@@ -903,35 +1156,30 @@ export const BillingHistoryPage: React.FC = () => {
     }
   };
 
-  const handleDownloadPdf = (invoiceId: string) => {
-    downloadPdfMutation.mutate(invoiceId, {
-      onSuccess: (data) => {
-        toast.info(t.toast.invoiceDownload, data.filename);
-        try {
-          const invoiceContent = `TRADING LIFE ACADEMY - FACTURA ELECTRONICA
-Documento: ${data.filename}
-ID Transaccion: ${invoiceId}
-Fecha de Emision: ${new Date().toLocaleDateString()}
-Entidad Emisora: Trading Life Academy Inc.
-Descripcion: Suscripcion Algoritmos NinjaTrader 8
-Estado: PAGADO
-=====================================================
-Gracias por confiar en Trading Life Academy.`;
-          const blob = new Blob([invoiceContent], { type: 'text/plain;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = data.filename.endsWith('.pdf') ? data.filename.replace('.pdf', '-recibo.txt') : data.filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        } catch {
-          // Navegador sin soporte para blob download
-        }
-      },
-      onError: () => toast.danger(t.toast.actionError),
-    });
+  const methodLabel = (payment: (typeof payments)[number]) => {
+    if (payment.method !== 'STRIPE') {
+      return payment.method === 'BINANCE' ? 'Binance' : 'Zelle';
+    }
+    const brand = payment.cardBrand
+      ? `${payment.cardBrand.charAt(0).toUpperCase()}${payment.cardBrand.slice(1)}`
+      : 'Stripe';
+    return payment.cardLast4
+      ? `${brand} •••• ${payment.cardLast4}`
+      : brand;
+  };
+
+  const paymentStatusLabel = (status: (typeof payments)[number]['status']) => {
+    if (status === 'APPROVED') return lang === 'es' ? 'Pagado' : 'Paid';
+    if (status === 'REJECTED') return lang === 'es' ? 'Rechazado' : 'Rejected';
+    return lang === 'es' ? 'Pendiente' : 'Pending';
+  };
+
+  const paymentStatusVariant = (
+    status: (typeof payments)[number]['status']
+  ) => {
+    if (status === 'APPROVED') return 'emerald';
+    if (status === 'REJECTED') return 'rose';
+    return 'amber';
   };
 
   return (
@@ -941,9 +1189,32 @@ Gracias por confiar en Trading Life Academy.`;
           {t.account.billingTitle}
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          {t.account.billingSubtitle}
+          {lang === 'es'
+            ? 'Consulta el historial y el estado de tus pagos.'
+            : 'Review your payment history and status.'}
         </p>
       </div>
+
+      {isStripeReturn && !sessionPayment && (
+        <div
+          role="status"
+          className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 text-sm text-sky-200"
+        >
+          {lang === 'es'
+            ? 'Pago procesado. Estamos esperando la confirmación de Stripe para mostrarlo en el historial.'
+            : 'Payment processed. We are waiting for Stripe confirmation before showing it in your history.'}
+        </div>
+      )}
+      {verificationTimedOut && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200"
+        >
+          {lang === 'es'
+            ? 'La confirmación de Stripe aún no aparece. Actualiza la página en unos momentos.'
+            : 'Stripe confirmation has not appeared yet. Refresh this page in a moment.'}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="p-5 flex items-center gap-4">
@@ -952,13 +1223,21 @@ Gracias por confiar en Trading Life Academy.`;
           </div>
           <div>
             <div className="text-xs text-slate-400">
-              {t.account.paymentMethod}
+              {lang === 'es' ? 'Último método de pago' : 'Latest payment method'}
             </div>
             <div className="text-base font-bold text-white">
-              {summary?.primaryPaymentMethod ?? 'Visa •••• 4821'}
+              {payments[0]
+                ? methodLabel(payments[0])
+                : lang === 'es'
+                  ? 'Sin pagos'
+                  : 'No payments'}
             </div>
-            <div className="text-xs text-emerald-400">
-              {summary?.autoRenew ? t.account.autoRenew : 'Renovación pausada'}
+            <div className="text-xs text-slate-400">
+              {payments[0]
+                ? paymentStatusLabel(payments[0].status)
+                : lang === 'es'
+                  ? 'Los pagos aparecerán aquí'
+                  : 'Payments will appear here'}
             </div>
           </div>
         </Card>
@@ -968,38 +1247,62 @@ Gracias por confiar en Trading Life Academy.`;
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <div className="text-xs text-slate-400">{t.account.nextBilling}</div>
-            <div className="text-base font-bold text-white">
-              {summary?.nextBillingDateIso ? formatDate(summary.nextBillingDateIso) : '15 Dic 2026'}
+            <div className="text-xs text-slate-400">
+              {lang === 'es' ? 'Pagos procesados' : 'Processed payments'}
             </div>
-            <div className="text-xs text-slate-400 tabular-nums">
-              {t.account.estimated}: {formatUsd(summary?.estimatedNextAmountUsd ?? 199)}
+            <div className="text-base font-bold text-white">
+              {processedPayments.length}
+            </div>
+            <div className="text-xs text-slate-400">
+              {lang === 'es'
+                ? 'Confirmados por Stripe o aprobados'
+                : 'Stripe-confirmed or approved'}
             </div>
           </div>
         </Card>
 
         <Card className="p-5 flex items-center gap-4">
           <div className="rounded-xl bg-slate-800 p-3 text-slate-300">
-            <FileText className="h-6 w-6" />
+            <CreditCard className="h-6 w-6" />
           </div>
           <div>
-            <div className="text-xs text-slate-400">{t.account.totalBilled}</div>
+            <div className="text-xs text-slate-400">
+              {lang === 'es' ? 'Total pagado' : 'Total paid'}
+            </div>
             <div className="text-base font-bold text-white tabular-nums">
-              {formatUsd(totalBilled)}
+              {formatUsd(totalPaid)}
             </div>
             <div className="text-xs text-slate-400">
-              {invoices.length} {t.account.invoicesPaid}
+              {payments.length}{' '}
+              {lang === 'es' ? 'pagos registrados' : 'payments recorded'}
             </div>
           </div>
         </Card>
       </div>
+
+      {error && (
+        <p className="text-sm text-rose-300" role="alert">
+          {error instanceof Error
+            ? error.message
+            : lang === 'es'
+              ? 'No se pudieron cargar los pagos.'
+              : 'Payments could not be loaded.'}
+        </p>
+      )}
+      {confirmationError && (
+        <p className="text-sm text-rose-300" role="alert">
+          {confirmationError}
+        </p>
+      )}
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <th className="py-3.5 px-4">{t.account.colInvoice}</th>
+                <th className="py-3.5 px-4">
+                  {lang === 'es' ? 'Pago' : 'Payment'}
+                </th>
                 <th className="py-3.5 px-4">{t.account.colDate}</th>
                 <th className="py-3.5 px-4">{t.account.colConcept}</th>
                 <th className="py-3.5 px-4">{t.account.colMethod}</th>
@@ -1007,47 +1310,48 @@ Gracias por confiar en Trading Life Academy.`;
                   {t.account.colAmount}
                 </th>
                 <th className="py-3.5 px-4">{t.account.colStatus}</th>
-                <th className="py-3.5 px-4 text-right">
-                  {t.account.colReceipt}
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70 text-sm">
-              {isLoadingInvoices || isLoadingSummary ? (
+              {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
-                    Cargando facturas...
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    {lang === 'es' ? 'Cargando pagos...' : 'Loading payments...'}
+                  </td>
+                </tr>
+              ) : payments.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    {lang === 'es'
+                      ? 'Aún no tienes pagos registrados.'
+                      : 'You do not have any payments yet.'}
                   </td>
                 </tr>
               ) : (
-                invoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-slate-800/30">
+                payments.map((payment) => (
+                  <tr key={payment.id} className="hover:bg-slate-800/30">
                     <td className="py-3.5 px-4 font-mono text-xs text-emerald-300">
-                      {inv.id}
+                      #{payment.id}
                     </td>
                     <td className="py-3.5 px-4 text-slate-300 tabular-nums">
-                      {formatDate(inv.dateIso)}
+                      {formatDate(payment.createdAt)}
                     </td>
                     <td className="py-3.5 px-4 font-medium text-white">
-                      {inv.concept}
+                      {payment.description}
                     </td>
                     <td className="py-3.5 px-4 text-xs text-slate-400">
-                      {inv.method}
+                      {methodLabel(payment)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-semibold text-white tabular-nums">
-                      {formatUsd(inv.amountUsd)}
+                      {new Intl.NumberFormat(dateLocale, {
+                        style: 'currency',
+                        currency: payment.currency,
+                      }).format(payment.amount)}
                     </td>
                     <td className="py-3.5 px-4">
-                      <Badge variant="emerald">{t.account.paid}</Badge>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDownloadPdf(inv.id)}
-                      >
-                        <Download className="h-3.5 w-3.5" /> PDF
-                      </Button>
+                      <Badge variant={paymentStatusVariant(payment.status)}>
+                        {paymentStatusLabel(payment.status)}
+                      </Badge>
                     </td>
                   </tr>
                 ))

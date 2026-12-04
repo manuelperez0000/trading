@@ -105,7 +105,7 @@ export async function findSubscriptionByIdOrKey(idOrKey) {
   return rows[0] ? toSubscriptionResponse(rows[0]) : null;
 }
 
-export async function createSubscriptionRecord(data) {
+async function insertSubscriptionRecord(queryable, data) {
   const cycle = String(
     data.subscriptionCycle || data.subscription_cycle || "MONTHLY",
   )
@@ -118,7 +118,7 @@ export async function createSubscriptionRecord(data) {
     String(data.licenseKey || data.license_key || "").trim() ||
     `NT8-TLA-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
-  const { rows } = await pool.query(
+  const { rows } = await queryable.query(
     `INSERT INTO subscriptions (
        trader_name, email, ninja_account_name, license_key,
        plan_tier, subscription_cycle, remote_enabled, sync_state,
@@ -167,6 +167,14 @@ export async function createSubscriptionRecord(data) {
     ],
   );
   return toSubscriptionResponse(rows[0]);
+}
+
+export async function createSubscriptionRecord(data) {
+  return insertSubscriptionRecord(pool, data);
+}
+
+export async function createSubscriptionRecordInTransaction(client, data) {
+  return insertSubscriptionRecord(client, data);
 }
 
 export async function updateSubscriptionRecord(idOrKey, updates) {

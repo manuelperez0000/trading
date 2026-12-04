@@ -57,6 +57,7 @@ import {
   DownloadInvoicePdfUseCase,
   GetBillingSummaryUseCase,
   GetInvoicesUseCase,
+  GetPaymentsUseCase,
   GetUserProfileUseCase,
   UpdateUserProfileUseCase,
 } from '@features/account/application/use-cases/accountUseCases';
@@ -112,6 +113,7 @@ class AppDependencyContainer {
   // Casos de Uso: Facturación y Cuenta
   public getBillingSummaryUseCase: GetBillingSummaryUseCase;
   public getInvoicesUseCase: GetInvoicesUseCase;
+  public getPaymentsUseCase: GetPaymentsUseCase;
   public getUserProfileUseCase: GetUserProfileUseCase;
   public updateUserProfileUseCase: UpdateUserProfileUseCase;
   public downloadInvoicePdfUseCase: DownloadInvoicePdfUseCase;
@@ -182,6 +184,7 @@ class AppDependencyContainer {
       this.accountRepository
     );
     this.getInvoicesUseCase = new GetInvoicesUseCase(this.accountRepository);
+    this.getPaymentsUseCase = new GetPaymentsUseCase(this.accountRepository);
     this.getUserProfileUseCase = new GetUserProfileUseCase(
       this.accountRepository
     );

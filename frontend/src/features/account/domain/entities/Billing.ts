@@ -7,6 +7,19 @@ export interface Invoice {
   status: 'PAID' | 'PENDING' | 'FAILED';
 }
 
+export interface BillingPayment {
+  id: string;
+  amount: number;
+  currency: string;
+  description: string;
+  method: 'BINANCE' | 'ZELLE' | 'STRIPE';
+  status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+  cardBrand: string | null;
+  cardLast4: string | null;
+  stripeCheckoutSessionId: string | null;
+}
+
 export interface BillingSummary {
   primaryPaymentMethod: string;
   autoRenew: boolean;

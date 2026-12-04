@@ -1,4 +1,5 @@
 import type {
+  BillingPayment,
   BillingSummary,
   Invoice,
   UserProfileData,
@@ -6,6 +7,7 @@ import type {
 import type { User } from '@features/auth/domain/entities/User';
 
 export interface IAccountRepository {
+  getPayments(): Promise<BillingPayment[]>;
   getBillingSummary(): Promise<BillingSummary>;
   getInvoices(): Promise<Invoice[]>;
   getUserProfile(): Promise<User>;

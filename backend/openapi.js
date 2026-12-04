@@ -813,12 +813,117 @@ const openApiDocument = {
         },
       },
     },
-    "/payments": {
+    "/payments/checkout": {
       post: {
         tags: ["Pagos"],
-        summary: "Registrar una solicitud de pago de membresía",
+        summary: "Crear una sesión integrada de Stripe Checkout",
         description:
-          "El usuario se obtiene del Bearer token y el monto y los datos del plan se consultan en el servidor. Binance y Zelle requieren referencia e imagen previamente cargada en /images. Todas las solicitudes quedan PENDING_REVIEW; Stripe no inicia un cargo.",
+          "El plan y el monto se obtienen del backend. Devuelve el client secret de una Checkout Session con Payment Element para pagos únicos con tarjeta. El webhook firmado confirma el pago y activa la membresía; el registro del pago permanece en PENDING_REVIEW.",
+        operationId: "createStripeCheckout",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "Idempotency-Key",
+            in: "header",
+            required: false,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
+        requestBody: jsonRequest("StripeCheckoutRequest", { planId: "12" }),
+        responses: {
+          "201": response("Sesión de Checkout creada.", {
+            type: "object",
+            required: ["clientSecret", "publishableKey", "checkoutSessionId"],
+            properties: {
+              clientSecret: { type: "string" },
+              publishableKey: { type: "string" },
+              checkoutSessionId: { type: "string" },
+            },
+          }),
+          "400": badRequest,
+          "401": unauthorized,
+          "404": notFound,
+          "409": response("El plan no está disponible.", emptyBody),
+          "503": response("El webhook de Stripe no está configurado.", emptyBody),
+          "500": serverError,
+        },
+      },
+    },
+    "/payments/checkout/confirm": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Confirmar y recuperar una sesión de Stripe pagada",
+        description:
+          "El backend recupera la sesión directamente de Stripe, verifica que pertenezca al usuario autenticado y registra el pago y activa la membresía de forma idempotente.",
+        operationId: "confirmStripeCheckout",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonRequest("StripeCheckoutConfirmRequest", {
+          checkoutSessionId: "cs_test_example",
+        }),
+        responses: {
+          "200": response("Estado de confirmación de Stripe.", {
+            type: "object",
+            required: ["confirmed"],
+            properties: {
+              confirmed: { type: "boolean" },
+              payment: ref("Payment"),
+            },
+          }),
+          "400": badRequest,
+          "401": unauthorized,
+          "404": notFound,
+          "500": serverError,
+        },
+      },
+    },
+    "/payments/stripe/webhook": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Recibir eventos firmados de Stripe",
+        description:
+          "Stripe envía eventos Checkout a esta ruta. El servidor valida la firma y activa el acceso solo después de confirmar el pago.",
+        operationId: "receiveStripeWebhook",
+        parameters: [
+          {
+            name: "Stripe-Signature",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
+        responses: {
+          "200": response("Evento procesado.", {
+            type: "object",
+            properties: { received: { type: "boolean" } },
+          }),
+          "400": badRequest,
+          "500": serverError,
+        },
+      },
+    },
+    "/payments": {
+      get: {
+        tags: ["Pagos"],
+        summary: "Listar pagos del usuario autenticado",
+        operationId: "listPayments",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": response("Pagos listados.", {
+            type: "object",
+            required: ["payments"],
+            properties: {
+              payments: { type: "array", items: ref("Payment") },
+            },
+          }),
+          "401": unauthorized,
+          "500": serverError,
+        },
+      },
+      post: {
+        tags: ["Pagos"],
+        summary: "Registrar un pago manual de membresía",
+        description:
+          "El usuario se obtiene del Bearer token y el monto y los datos del plan se consultan en el servidor. Binance y Zelle requieren referencia e imagen previamente cargada en /images y quedan PENDING_REVIEW. Stripe debe usar /payments/checkout.",
         operationId: "createPayment",
         security: [{ bearerAuth: [] }],
         requestBody: jsonRequest("PaymentRequest", {
@@ -1429,6 +1534,9 @@ const openApiDocument = {
           },
           description: { type: "string" },
           reference: { type: "string", nullable: true, maxLength: 120 },
+          cardBrand: { type: "string", nullable: true },
+          cardLast4: { type: "string", nullable: true, pattern: "^[0-9]{4}$" },
+          stripeCheckoutSessionId: { type: "string", nullable: true },
           proofImageId: {
             type: "string",
             nullable: true,
@@ -1448,9 +1556,28 @@ const openApiDocument = {
         additionalProperties: false,
         properties: {
           planId: { type: "string", minLength: 1, maxLength: 100 },
-          method: { type: "string", enum: ["BINANCE", "ZELLE", "STRIPE"] },
+          method: { type: "string", enum: ["BINANCE", "ZELLE"] },
           reference: { type: "string", minLength: 3, maxLength: 120 },
           proofImageId: { type: "string", pattern: "^[a-f0-9]{64}$" },
+        },
+        StripeCheckoutConfirmRequest: {
+          type: "object",
+          required: ["checkoutSessionId"],
+          additionalProperties: false,
+          properties: {
+            checkoutSessionId: {
+              type: "string",
+              pattern: "^cs_(test|live)_[A-Za-z0-9]+$",
+            },
+          },
+        },
+      },
+      StripeCheckoutRequest: {
+        type: "object",
+        required: ["planId"],
+        additionalProperties: false,
+        properties: {
+          planId: { type: "string", minLength: 1, maxLength: 100 },
         },
       },
       Subscription: {

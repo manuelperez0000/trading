@@ -1,8 +1,10 @@
 import type {
+  BillingPayment,
   BillingSummary,
   Invoice,
 } from '@features/account/domain/entities/Billing';
 import {
+  BillingPaymentDtoSchema,
   BillingSummaryDtoSchema,
   InvoiceDtoSchema,
   type BillingSummaryDto,
@@ -10,6 +12,22 @@ import {
 } from '@features/account/infrastructure/dto/AccountDto';
 
 export class AccountMapper {
+  public static paymentToDomain(raw: unknown): BillingPayment {
+    const dto = BillingPaymentDtoSchema.parse(raw);
+    return {
+      id: dto.id,
+      amount: dto.amount,
+      currency: dto.currency,
+      description: dto.description,
+      method: dto.method,
+      status: dto.status,
+      createdAt: dto.createdAt,
+      cardBrand: dto.cardBrand,
+      cardLast4: dto.cardLast4,
+      stripeCheckoutSessionId: dto.stripeCheckoutSessionId,
+    };
+  }
+
   public static invoiceToDomain(raw: unknown): Invoice {
     const dto = InvoiceDtoSchema.parse(raw);
     return {
