@@ -22,6 +22,7 @@ import {
 import { Badge } from '@shared/ui/Badge';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
+import { httpClient, type ApiResponse } from '@core/http/httpClient';
 import { RemoteSwitch } from '@shared/ui/RemoteSwitch';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { toast } from '@shared/ui/toast/toastStore';
@@ -39,6 +40,7 @@ import {
   ClientKycReviewModal,
 } from '../components/ClientKycReviewModal';
 import { AdminUserCredentialsModal } from '../components/AdminUserCredentialsModal';
+import { PaymentReviewQueue } from '../components/PaymentReviewQueue';
 import {
   useAuditLogsPolling,
   useCreateSubscriptionMutation,
@@ -120,6 +122,9 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
   const [reviewingClient, setReviewingClient] = useState<UserEntity | null>(
     null
   );
+  const [deletingClient, setDeletingClient] = useState<UserEntity | null>(null);
+  const [deleteClientConfirmation, setDeleteClientConfirmation] = useState('');
+  const [isDeletingClient, setIsDeletingClient] = useState(false);
   const [kycRefreshTick, setKycRefreshTick] = useState(0);
 
   useEffect(() => {
@@ -143,6 +148,43 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
   const handleKycReviewSaved = () => {
     void refetchUsers();
     setKycRefreshTick((t) => t + 1);
+  };
+
+  const closeDeleteClientModal = () => {
+    if (isDeletingClient) return;
+    setDeletingClient(null);
+    setDeleteClientConfirmation('');
+  };
+
+  const handleDeleteClient = async () => {
+    if (
+      !deletingClient ||
+      deleteClientConfirmation.trim().toLowerCase() !== 'eliminar'
+    ) {
+      return;
+    }
+
+    setIsDeletingClient(true);
+    try {
+      await httpClient.request<ApiResponse<{ userId: string }>>(
+        `/users/${encodeURIComponent(deletingClient.id)}`,
+        { method: 'DELETE', body: { confirmation: 'eliminar' } }
+      );
+      await refetchUsers();
+      toast.success(
+        'Cliente eliminado',
+        `${deletingClient.fullName} fue eliminado junto con sus pagos y licencias.`
+      );
+      setDeletingClient(null);
+      setDeleteClientConfirmation('');
+    } catch (error) {
+      toast.danger(
+        'No se pudo eliminar el cliente',
+        error instanceof Error ? error.message : 'Inténtalo de nuevo.'
+      );
+    } finally {
+      setIsDeletingClient(false);
+    }
   };
 
   const clientDirectoryStats = useMemo(() => {
@@ -536,6 +578,10 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
         </button>
       </div>
 
+      {activeMainTab === 'SUBSCRIPTIONS' && isStrictAdmin && (
+        <PaymentReviewQueue />
+      )}
+
       {activeMainTab === 'USERS' ? (
         <div className="space-y-6">
           <Card className="p-4 sm:p-5 overflow-hidden space-y-4">
@@ -881,6 +927,21 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                                 >
                                   <Plus className="h-3 w-3" />
                                   <span>Asignar</span>
+                                </Button>
+                              )}
+
+                              {isStrictAdmin && u.role !== 'ADMIN' && (
+                                <Button
+                                  variant="danger"
+                                  size="xs"
+                                  onClick={() => {
+                                    setDeletingClient(u);
+                                    setDeleteClientConfirmation('');
+                                  }}
+                                  tooltip={`Eliminar permanentemente a ${u.fullName}`}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  <span>Eliminar</span>
                                 </Button>
                               )}
                             </div>
@@ -1440,6 +1501,64 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
         }}
         onReviewSaved={handleKycReviewSaved}
       />
+
+      {deletingClient && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="presentation"
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-client-title"
+            className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-slate-900 p-6 shadow-2xl"
+          >
+            <h2 id="delete-client-title" className="text-lg font-bold text-white">
+              Eliminar cliente permanentemente
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              Se eliminará la cuenta de <strong>{deletingClient.fullName}</strong>,
+              sus pagos y las licencias asociadas. Esta acción no se puede deshacer.
+              Escribe <strong>eliminar</strong> para confirmar.
+            </p>
+            <label
+              htmlFor="delete-client-confirmation"
+              className="mt-5 block text-xs font-semibold text-slate-300"
+            >
+              Confirmación
+            </label>
+            <input
+              id="delete-client-confirmation"
+              autoComplete="off"
+              value={deleteClientConfirmation}
+              onChange={(event) => setDeleteClientConfirmation(event.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-rose-400 focus:outline-none"
+            />
+            <div className="mt-6 flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isDeletingClient}
+                onClick={closeDeleteClientModal}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                isLoading={isDeletingClient}
+                disabled={
+                  isDeletingClient ||
+                  deleteClientConfirmation.trim().toLowerCase() !== 'eliminar'
+                }
+                onClick={() => void handleDeleteClient()}
+              >
+                Eliminar cliente
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* Modal Exclusivo de Administrador: Bóveda de Usuarios y Contraseñas */}
       {isStrictAdmin && (

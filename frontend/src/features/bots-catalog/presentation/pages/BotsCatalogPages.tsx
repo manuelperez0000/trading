@@ -10,6 +10,7 @@ import {
   Lock,
   LogIn,
   PlusCircle,
+  RefreshCcw,
   ShieldCheck,
   ShoppingCart,
   Sliders,
@@ -31,6 +32,7 @@ import {
   useBotsQuery,
   useCreateBotMutation,
   useDeleteBotMutation,
+  useRestoreBotMutation,
   useUpdateBotMutation,
 } from '@features/bots-catalog/application/hooks/useBots';
 import type {
@@ -429,9 +431,7 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
   const [name, setName] = useState('');
   const [codeName, setCodeName] = useState('');
   const [version, setVersion] = useState('v1.0.0 (NT8 64-bit)');
-  const [category, setCategory] = useState<
-    'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION'
-  >('ORDER_FLOW_SCALPING');
+  const category: TradingBot['category'] = 'XXX';
   const [primaryInstrument, setPrimaryInstrument] = useState('NQ 12-26');
   const [supportedInstruments, setSupportedInstruments] = useState('NQ, MNQ, ES');
   const monthlyPriceUsd = 0;
@@ -589,27 +589,6 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Categoría de Trading
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) =>
-                    setCategory(
-                      e.target.value as
-                        | 'ORDER_FLOW_SCALPING'
-                        | 'MOMENTUM_BREAKOUT'
-                        | 'MEAN_REVERSION'
-                    )
-                  }
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-amber-500 focus:outline-none cursor-pointer"
-                >
-                  <option value="ORDER_FLOW_SCALPING">Order Flow & Scalping</option>
-                  <option value="MOMENTUM_BREAKOUT">Momentum & Rupturas</option>
-                  <option value="MEAN_REVERSION">Reversión a la Media</option>
-                </select>
-              </div>
             </div>
           </div>
 
@@ -871,7 +850,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
   const [codeName, setCodeName] = useState('');
   const [version, setVersion] = useState('');
   const [category, setCategory] = useState<
-    'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION'
+    'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION' | 'XXX'
   >('ORDER_FLOW_SCALPING');
   const [primaryInstrument, setPrimaryInstrument] = useState('');
   const [supportedInstruments, setSupportedInstruments] = useState('');
@@ -1045,6 +1024,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
                         | 'ORDER_FLOW_SCALPING'
                         | 'MOMENTUM_BREAKOUT'
                         | 'MEAN_REVERSION'
+                        | 'XXX'
                     )
                   }
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-amber-500 focus:outline-none cursor-pointer"
@@ -1052,6 +1032,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
                   <option value="ORDER_FLOW_SCALPING">Order Flow & Scalping</option>
                   <option value="MOMENTUM_BREAKOUT">Momentum & Rupturas</option>
                   <option value="MEAN_REVERSION">Reversión a la Media</option>
+                  <option value="XXX">XXX</option>
                 </select>
               </div>
             </div>
@@ -1268,8 +1249,8 @@ const DeleteBotModal: React.FC<DeleteBotModalProps> = ({
     try {
       await deleteMutation.mutateAsync(bot.id);
       toast.success(
-        'Bot Eliminado',
-        `"${bot.name}" (${bot.codeName}) ha sido eliminado del catálogo.`
+        'Bot movido a eliminados',
+        `"${bot.name}" (${bot.codeName}) ya no está disponible en el catálogo.`
       );
       onSuccessDeleted?.();
       onClose();
@@ -1290,7 +1271,7 @@ const DeleteBotModal: React.FC<DeleteBotModalProps> = ({
           </div>
           <div>
             <h3 className="text-base font-bold text-white">
-              Eliminar Estrategia del Catálogo
+                Mover Estrategia a Eliminados
             </h3>
             <p className="text-xs text-slate-400">
               Acción exclusiva de Administrador
@@ -1299,10 +1280,10 @@ const DeleteBotModal: React.FC<DeleteBotModalProps> = ({
         </div>
 
         <p className="text-xs text-slate-300 leading-relaxed">
-          ¿Estás seguro de que deseas eliminar permanentemente{' '}
+          ¿Estás seguro de que deseas mover{' '}
           <strong className="text-white">"{bot.name}"</strong> (
-          <code className="text-amber-300 font-mono">{bot.codeName}</code>)? Esta acción no se
-          puede deshacer y quitará la estrategia del catálogo.
+          <code className="text-amber-300 font-mono">{bot.codeName}</code>) a eliminados? Podrás
+          restaurarla después.
         </p>
 
         <div className="flex items-center justify-end gap-3 pt-2">
@@ -1317,7 +1298,7 @@ const DeleteBotModal: React.FC<DeleteBotModalProps> = ({
             className="gap-2"
           >
             <Trash2 className="h-4 w-4" />
-            Eliminar Definitivamente
+            Mover a Eliminados
           </Button>
         </div>
       </div>
@@ -1333,9 +1314,18 @@ export const BotsCatalogPage: React.FC = () => {
   const [botForEdit, setBotForEdit] = useState<TradingBot | null>(null);
   const [botForDelete, setBotForDelete] = useState<TradingBot | null>(null);
   const [botForPurchase, setBotForPurchase] = useState<TradingBot | null>(null);
-  const { data: bots = [], isLoading, isError, error } = useBotsQuery();
-  const { data: subscriptions = [] } = useSubscriptionsPolling();
   const isAdmin = isAuthenticated && user.role === 'ADMIN';
+  const [botStatusFilter, setBotStatusFilter] = useState<'available' | 'deleted'>(
+    'available'
+  );
+  const { data: bots = [], isLoading, isError, error } = useBotsQuery(isAdmin);
+  const { data: subscriptions = [] } = useSubscriptionsPolling();
+  const restoreBotMutation = useRestoreBotMutation();
+  const visibleBots = bots.filter((bot) =>
+    isAdmin
+      ? Boolean(bot.deleted) === (botStatusFilter === 'deleted')
+      : !bot.deleted
+  );
 
   const mySubscription =
     isAuthenticated && !isAdmin
@@ -1366,15 +1356,31 @@ export const BotsCatalogPage: React.FC = () => {
         </div>
 
         {isAdmin && (
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="cursor-pointer shadow-md shadow-amber-500/20"
-          >
-            <PlusCircle className="h-4 w-4" />
-            {t.catalog.addBotButton}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={botStatusFilter === 'available' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setBotStatusFilter('available')}
+            >
+              Bots disponibles ({bots.filter((bot) => !bot.deleted).length})
+            </Button>
+            <Button
+              variant={botStatusFilter === 'deleted' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setBotStatusFilter('deleted')}
+            >
+              Bots eliminados ({bots.filter((bot) => bot.deleted).length})
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="cursor-pointer shadow-md shadow-amber-500/20"
+            >
+              <PlusCircle className="h-4 w-4" />
+              {t.catalog.addBotButton}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -1386,14 +1392,18 @@ export const BotsCatalogPage: React.FC = () => {
         <Card className="p-8 text-center text-rose-300">
           No se pudo cargar el catálogo: {error instanceof Error ? error.message : 'Error desconocido.'}
         </Card>
-      ) : bots.length === 0 ? (
+      ) : visibleBots.length === 0 ? (
         <Card className="p-8 text-center text-slate-400">
-          No hay bots publicados en el catálogo.
-          {isAdmin && ' Usa “Agregar Bot” para crear el primero.'}
+          {isAdmin && botStatusFilter === 'deleted'
+            ? 'No hay bots eliminados.'
+            : 'No hay bots disponibles en el catálogo.'}
+          {isAdmin &&
+            botStatusFilter === 'available' &&
+            ' Usa “Agregar Bot” para crear el primero.'}
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
-          {bots.map((bot) => (
+          {visibleBots.map((bot) => (
             <Card
               key={bot.id}
               className="p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 transition-colors"
@@ -1405,7 +1415,10 @@ export const BotsCatalogPage: React.FC = () => {
                       <Bot className="h-6 w-6" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold text-white">{bot.name}</h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-bold text-white">{bot.name}</h2>
+                        {bot.deleted && <Badge variant="rose">Eliminado</Badge>}
+                      </div>
                       <div className="text-xs font-mono text-slate-400">
                         {bot.codeName} • {bot.version}
                       </div>
@@ -1496,40 +1509,73 @@ export const BotsCatalogPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <Link to={`/catalog/${bot.id}`}>
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      tooltip="Ver ficha técnica, métricas y parámetros NinjaScript del bot"
-                    >
-                      {t.catalog.viewDetails}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
-
-                  {isAdmin ? (
-                    <>
+                  {!bot.deleted && (
+                    <Link to={`/catalog/${bot.id}`}>
                       <Button
                         variant="secondary"
                         size="xs"
-                        onClick={() => setBotForEdit(bot)}
-                        className="text-amber-300 hover:text-amber-200 border-amber-500/30 hover:bg-amber-500/10"
-                        tooltip="Editar especificaciones, métricas y parámetros de esta estrategia"
+                        tooltip="Ver ficha técnica, métricas y parámetros NinjaScript del bot"
                       >
-                        <Sliders className="h-3.5 w-3.5" />
-                        Editar
+                        {t.catalog.viewDetails}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </Button>
+                    </Link>
+                  )}
+
+                  {isAdmin ? (
+                    bot.deleted ? (
                       <Button
-                        variant="ghost"
+                        variant="primary"
                         size="xs"
-                        onClick={() => setBotForDelete(bot)}
-                        className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
-                        tooltip="Eliminar permanentemente este bot del catálogo"
+                        disabled={restoreBotMutation.isPending}
+                        isLoading={
+                          restoreBotMutation.isPending &&
+                          restoreBotMutation.variables === bot.id
+                        }
+                        onClick={() =>
+                          restoreBotMutation.mutate(bot.id, {
+                            onSuccess: () =>
+                              toast.success(
+                                'Bot restaurado',
+                                `"${bot.name}" volvió a estar disponible en el catálogo.`
+                              ),
+                            onError: (restoreError) =>
+                              toast.danger(
+                                'No se pudo restaurar el bot',
+                                restoreError instanceof Error
+                                  ? restoreError.message
+                                  : 'Inténtalo de nuevo.'
+                              ),
+                          })
+                        }
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Eliminar
+                        <RefreshCcw className="h-3.5 w-3.5" />
+                        Restablecer
                       </Button>
-                    </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          onClick={() => setBotForEdit(bot)}
+                          className="text-amber-300 hover:text-amber-200 border-amber-500/30 hover:bg-amber-500/10"
+                          tooltip="Editar especificaciones, métricas y parámetros de esta estrategia"
+                        >
+                          <Sliders className="h-3.5 w-3.5" />
+                          Editar
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={() => setBotForDelete(bot)}
+                          className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                          tooltip="Mover este bot a la lista de eliminados"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Eliminar
+                        </Button>
+                      </>
+                    )
                   ) : hasActiveMembership ? (
                     <Button
                       variant="primary"
@@ -1890,7 +1936,6 @@ export const MyBotsPage: React.FC = () => {
   const { user } = useAuthStore();
   const { data: catalogBots = [] } = useBotsQuery();
   const { data: subscriptions = [] } = useSubscriptionsPolling();
-  const [botForPurchase, setBotForPurchase] = useState<TradingBot | null>(null);
 
   const mySubscription =
     subscriptions.find(
@@ -2077,7 +2122,7 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
                   ? 'Membresía Vencida — Todos tus bots han sido desactivados'
                   : mySubscription && !mySubscription.remoteEnabled
                   ? 'Membresía Desactivada — Todos tus bots están detenidos'
-                  : 'Activa tu Membresía Mensual o Anual para desbloquear la descarga de todos los bots'}
+                  : 'No tienes una membresía activa'}
               </h3>
               <p className="mt-0.5 text-xs text-slate-300">
                 {isExpired
@@ -2086,7 +2131,7 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
                     ).toLocaleDateString()}. Todos los bots vinculados a tu licencia única (${activeLicenseKey}) en la computadora ${activeMachineId} están desactivados.`
                   : mySubscription && !mySubscription.remoteEnabled
                   ? `Tu licencia única (${activeLicenseKey}) fue desactivada remotamente. Puedes ver los detalles de cada bot abajo, pero la descarga y operativa en NT8 están pausadas.`
-                  : `Con una sola membresía mensual o anual desbloqueas la descarga y ejecución de los ${catalogBots.length} bots del catálogo.`}
+                  : 'Consulta las membresías disponibles para comprar o renovar y revisar las condiciones de acceso a los bots.'}
               </p>
             </div>
           </div>
@@ -2094,13 +2139,9 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
             <Button
               variant="primary"
               size="sm"
-              onClick={() => {
-                if (catalogBots.length > 0) {
-                  setBotForPurchase(catalogBots[0]);
-                }
-              }}
+              onClick={() => navigate('/my-subscriptions')}
             >
-              {isExpired ? 'Renovar Membresía' : 'Activar Membresía'}
+              {isExpired ? 'Renovar Membresía' : 'Ver Membresías'}
             </Button>
           </div>
         </Card>
@@ -2238,15 +2279,15 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => setBotForPurchase(botItem)}
+                    onClick={() => navigate('/my-subscriptions')}
                     tooltip={
                       isExpired
-                        ? 'Renovar membresía para reactivar todos tus bots'
-                        : 'Activar membresía mensual o anual para desbloquear todos los bots'
+                        ? 'Renovar membresía desde la página Membresías'
+                        : 'Consultar las membresías disponibles'
                     }
                   >
                     <ShoppingCart className="h-3.5 w-3.5" />
-                    {isExpired ? 'Renovar' : 'Activar'}
+                    {isExpired ? 'Renovar' : 'Ver membresías'}
                   </Button>
                 )}
               </div>
@@ -2255,11 +2296,6 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
         ))}
       </div>
 
-      {/* Modal de Activación / Renovación de Membresía */}
-      <PurchaseGateModal
-        bot={botForPurchase}
-        onClose={() => setBotForPurchase(null)}
-      />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import express from "express";
 import botsRouter from "./bots.js";
+import botRequestRouter from "./botRequest.js";
 import imagesRouter from "./images.js";
 import responser from "../utils/responser.js";
 import postsRouter from "./posts.js";
@@ -20,6 +21,7 @@ router.get("/", (req, res) => {
 router.use("/users", usersRouter);
 router.use("/posts", postsRouter);
 router.use("/bots", botsRouter);
+router.use("/botRequest", botRequestRouter);
 router.use("/images", imagesRouter);
 router.use("/payments", paymentsRouter);
 router.use("/subscription-plans", subscriptionPlansRouter);

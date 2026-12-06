@@ -1,7 +1,8 @@
+import { randomBytes } from "node:crypto";
 import pool from "../config/database.js";
 
 const subFields = `
-  id, trader_name, email, ninja_account_name, license_key,
+  id, trader_name, email, ninja_account_name, license_key, subscription_plan_id,
   plan_tier, subscription_cycle, remote_enabled, sync_state,
   connection_status, bound_machine_id, active_strategy_name,
   instrument, daily_pnl_usd, last_heartbeat_at, last_latency_ms,
@@ -29,6 +30,12 @@ export function toSubscriptionResponse(row) {
     ninjaAccountName: row.ninja_account_name,
     license_key: row.license_key,
     licenseKey: row.license_key,
+    subscription_plan_id: row.subscription_plan_id
+      ? String(row.subscription_plan_id)
+      : null,
+    subscriptionPlanId: row.subscription_plan_id
+      ? String(row.subscription_plan_id)
+      : null,
     plan_tier: row.plan_tier,
     planTier: row.plan_tier,
     subscription_cycle: row.subscription_cycle,
@@ -65,6 +72,7 @@ export async function initializeSubscriptionTable() {
       email VARCHAR(320) NOT NULL,
       ninja_account_name VARCHAR(160) NOT NULL DEFAULT 'Sim101',
       license_key VARCHAR(120) NOT NULL UNIQUE,
+      subscription_plan_id BIGINT REFERENCES subscription_plans(id) ON DELETE SET NULL,
       plan_tier VARCHAR(60) NOT NULL DEFAULT 'MEMBERSHIP_MONTHLY',
       subscription_cycle VARCHAR(32) NOT NULL DEFAULT 'MONTHLY',
       remote_enabled BOOLEAN NOT NULL DEFAULT TRUE,
@@ -82,6 +90,11 @@ export async function initializeSubscriptionTable() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+  await pool.query(`
+    ALTER TABLE subscriptions
+    ADD COLUMN IF NOT EXISTS subscription_plan_id BIGINT
+      REFERENCES subscription_plans(id) ON DELETE SET NULL
+  `);
 }
 
 export async function listSubscriptions() {
@@ -93,10 +106,62 @@ export async function listSubscriptions() {
   return rows.map(toSubscriptionResponse);
 }
 
-export async function findSubscriptionByIdOrKey(idOrKey) {
+export async function findActiveBotAccessSubscriptionByEmail(email, botId) {
+  const { rows } = await pool.query(
+    `SELECT s.id, s.expires_at
+     FROM subscriptions s
+     JOIN subscription_plans p ON p.id = s.subscription_plan_id
+     WHERE lower(s.email) = lower($1)
+       AND s.remote_enabled = TRUE
+       AND s.expires_at > NOW()
+       AND p.bot_access_enabled = TRUE
+       AND (
+         p.bot_access_type = 'ALL_ACCESS'
+         OR (
+           p.bot_access_type = 'SPECIFIC_BOTS'
+           AND p.allowed_bot_ids::jsonb ? $2
+         )
+       )
+     ORDER BY s.expires_at DESC, s.id DESC
+     LIMIT 1`,
+    [email, String(botId)],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findExpiredBotAccessSubscriptionByEmail(email, botId) {
+  const { rows } = await pool.query(
+    `SELECT s.id, s.expires_at
+     FROM subscriptions s
+     JOIN subscription_plans p ON p.id = s.subscription_plan_id
+     WHERE lower(s.email) = lower($1)
+       AND s.remote_enabled = TRUE
+       AND s.expires_at <= NOW()
+       AND p.bot_access_enabled = TRUE
+       AND (
+         p.bot_access_type = 'ALL_ACCESS'
+         OR (
+           p.bot_access_type = 'SPECIFIC_BOTS'
+           AND p.allowed_bot_ids::jsonb ? $2
+         )
+       )
+       AND NOT EXISTS (
+         SELECT 1
+         FROM subscriptions current_s
+         WHERE lower(current_s.email) = lower($1)
+           AND current_s.expires_at > NOW()
+       )
+     ORDER BY s.expires_at DESC, s.id DESC
+     LIMIT 1`,
+    [email, String(botId)],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findSubscriptionByIdOrKey(idOrKey, db = pool) {
   const clean = String(idOrKey || "").trim();
   const isNumeric = /^\d+$/.test(clean);
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     isNumeric
       ? `SELECT ${subFields} FROM subscriptions WHERE id = $1 OR license_key = $2 LIMIT 1`
       : `SELECT ${subFields} FROM subscriptions WHERE license_key = $1 LIMIT 1`,
@@ -105,7 +170,7 @@ export async function findSubscriptionByIdOrKey(idOrKey) {
   return rows[0] ? toSubscriptionResponse(rows[0]) : null;
 }
 
-export async function createSubscriptionRecord(data) {
+export async function createSubscriptionRecord(data, db = pool) {
   const cycle = String(
     data.subscriptionCycle || data.subscription_cycle || "MONTHLY",
   )
@@ -116,16 +181,17 @@ export async function createSubscriptionRecord(data) {
   ).toISOString();
   const licenseKey =
     String(data.licenseKey || data.license_key || "").trim() ||
-    `NT8-TLA-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    `NT8-TLA-${randomBytes(8).toString("hex").toUpperCase()}`;
 
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `INSERT INTO subscriptions (
        trader_name, email, ninja_account_name, license_key,
        plan_tier, subscription_cycle, remote_enabled, sync_state,
        connection_status, bound_machine_id, active_strategy_name,
-       instrument, daily_pnl_usd, last_latency_ms, expires_at, status_note
+       instrument, daily_pnl_usd, last_latency_ms, expires_at, status_note,
+       subscription_plan_id
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
      RETURNING ${subFields}`,
     [
       String(data.traderName || data.trader_name || "Estudiante TLA").trim(),
@@ -164,6 +230,7 @@ export async function createSubscriptionRecord(data) {
           data.status_note ||
           "Membresía activa — Catálogo completo de bots habilitado",
       ),
+      data.subscriptionPlanId ?? data.subscription_plan_id ?? null,
     ],
   );
   return toSubscriptionResponse(rows[0]);

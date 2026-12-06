@@ -1,9 +1,15 @@
+import { randomBytes } from "node:crypto";
 import pool from "../config/database.js";
+import {
+  createSubscriptionRecord,
+  findSubscriptionByIdOrKey,
+  toSubscriptionResponse,
+} from "./Subscription.js";
 
 const paymentFields = `
   id, user_id, subscription_plan_id, payment_method, amount, currency,
   payment_for, description, reference, proof_image_id, status,
-  created_at, updated_at
+  subscription_id, created_at, updated_at
 `;
 
 function parsePaymentFor(raw) {
@@ -37,6 +43,9 @@ export function toPaymentResponse(row) {
     reference: row.reference || null,
     proofImageId: row.proof_image_id || null,
     status: row.status,
+    subscriptionId: row.subscription_id ? String(row.subscription_id) : null,
+    clientName: row.user_name || null,
+    email: row.user_email || null,
     createdAt:
       row.created_at instanceof Date
         ? row.created_at.toISOString()
@@ -65,6 +74,7 @@ export async function initializePaymentTable() {
       proof_image_id VARCHAR(64),
       status VARCHAR(24) NOT NULL DEFAULT 'PENDING_REVIEW'
         CHECK (status IN ('PENDING_REVIEW', 'APPROVED', 'REJECTED')),
+      subscription_id BIGINT REFERENCES subscriptions(id) ON DELETE SET NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (
@@ -77,6 +87,11 @@ export async function initializePaymentTable() {
         (payment_method = 'STRIPE' AND proof_image_id IS NULL)
       )
     )
+  `);
+  await pool.query(`
+    ALTER TABLE payments
+    ADD COLUMN IF NOT EXISTS subscription_id BIGINT
+      REFERENCES subscriptions(id) ON DELETE SET NULL
   `);
   await pool.query(`
     CREATE INDEX IF NOT EXISTS payments_user_created_idx
@@ -109,4 +124,189 @@ export async function createPaymentRecord(data) {
     ],
   );
   return toPaymentResponse(rows[0]);
+}
+
+export async function listPaymentsByUserId(userId) {
+  const { rows } = await pool.query(
+    `SELECT ${paymentFields}
+     FROM payments
+     WHERE user_id = $1
+     ORDER BY created_at DESC, id DESC`,
+    [userId],
+  );
+  return rows.map(toPaymentResponse);
+}
+
+export async function listPendingPayments() {
+  const { rows } = await pool.query(
+    `SELECT p.*, u.name AS user_name, u.email AS user_email
+     FROM payments p
+     JOIN users u ON u.id = p.user_id
+     WHERE p.status = 'PENDING_REVIEW'
+     ORDER BY p.created_at ASC, p.id ASC`,
+  );
+  return rows.map(toPaymentResponse);
+}
+
+export async function assignLicenseToPayment(paymentId) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT user_id
+       FROM payments
+       WHERE id = $1`,
+      [paymentId],
+    );
+    const paymentOwner = rows[0];
+    if (!paymentOwner) {
+      await client.query("ROLLBACK");
+      return { status: "not_found" };
+    }
+
+    const { rows: users } = await client.query(
+      `SELECT id
+       FROM users
+       WHERE id = $1
+       FOR UPDATE`,
+      [paymentOwner.user_id],
+    );
+    if (!users[0]) {
+      await client.query("ROLLBACK");
+      return { status: "not_found" };
+    }
+
+    const { rows: lockedPayments } = await client.query(
+      `SELECT p.*, u.name AS user_name, u.email AS user_email
+       FROM payments p
+       JOIN users u ON u.id = p.user_id
+       WHERE p.id = $1 AND p.user_id = $2
+       FOR UPDATE OF p`,
+      [paymentId, paymentOwner.user_id],
+    );
+    const paymentRow = lockedPayments[0];
+    if (!paymentRow) {
+      await client.query("ROLLBACK");
+      return { status: "not_found" };
+    }
+
+    if (paymentRow.status === "APPROVED" && paymentRow.subscription_id) {
+      const subscription = await findSubscriptionByIdOrKey(
+        paymentRow.subscription_id,
+        client,
+      );
+      await client.query("COMMIT");
+      return subscription
+        ? {
+            status: "assigned",
+            payment: toPaymentResponse(paymentRow),
+            subscription,
+            action: "already_processed",
+          }
+        : { status: "already_processed" };
+    }
+    if (paymentRow.status !== "PENDING_REVIEW") {
+      await client.query("ROLLBACK");
+      return { status: "not_pending" };
+    }
+    if (paymentRow.payment_method === "STRIPE") {
+      await client.query("ROLLBACK");
+      return { status: "unverified_stripe" };
+    }
+
+    const paymentFor = parsePaymentFor(paymentRow.payment_for);
+    const durationDays = Number(paymentFor.durationDays);
+    if (!Number.isSafeInteger(durationDays) || durationDays < 1) {
+      throw new Error("Payment has no valid membership duration");
+    }
+    if (durationDays > 2147483647) {
+      throw new Error("Payment membership duration exceeds the supported range");
+    }
+
+    const planCode = String(paymentFor.code || "").trim();
+    const { rows: activeSubscriptions } = await client.query(
+      `SELECT *
+       FROM subscriptions
+       WHERE lower(email) = lower($1)
+         AND expires_at > NOW()
+         AND (
+           subscription_plan_id = $2
+           OR (
+             subscription_plan_id IS NULL
+             AND $3 <> ''
+             AND upper(plan_tier) = upper($3)
+           )
+         )
+       ORDER BY expires_at DESC, id DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [paymentRow.user_email, paymentRow.subscription_plan_id, planCode],
+    );
+
+    let subscription;
+    let action;
+    if (activeSubscriptions[0]) {
+      const { rows } = await client.query(
+        `UPDATE subscriptions
+         SET expires_at = expires_at + make_interval(days => $2::integer),
+             subscription_plan_id = COALESCE(subscription_plan_id, $3),
+             status_note = $4,
+             updated_at = NOW()
+         WHERE id = $1
+         RETURNING *`,
+        [
+          activeSubscriptions[0].id,
+          durationDays,
+          paymentRow.subscription_plan_id,
+          `Membresía renovada por pago #${paymentRow.id}`,
+        ],
+      );
+      subscription = toSubscriptionResponse(rows[0]);
+      action = "extended";
+    } else {
+      const expiresAt = new Date(
+        Date.now() + durationDays * 86400000,
+      ).toISOString();
+      subscription = await createSubscriptionRecord(
+        {
+          traderName: paymentRow.user_name,
+          email: paymentRow.user_email,
+          licenseKey: `NT8-TLA-${randomBytes(8).toString("hex").toUpperCase()}`,
+          planTier: planCode || `MEMBERSHIP_${paymentFor.billingCycle || "CUSTOM"}`,
+          subscriptionCycle: paymentFor.billingCycle || "CUSTOM",
+          subscriptionPlanId: paymentRow.subscription_plan_id,
+          expiresAt,
+          statusNote: `Membresía aprobada por pago #${paymentRow.id}`,
+        },
+        client,
+      );
+      action = "created";
+    }
+
+    const updated = await client.query(
+      `UPDATE payments
+       SET status = 'APPROVED',
+           subscription_id = $2,
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING ${paymentFields}`,
+      [paymentId, subscription.id],
+    );
+    await client.query("COMMIT");
+    return {
+      status: "assigned",
+      payment: toPaymentResponse({
+        ...updated.rows[0],
+        user_name: paymentRow.user_name,
+        user_email: paymentRow.user_email,
+      }),
+      subscription,
+      action,
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

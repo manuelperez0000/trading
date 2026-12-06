@@ -5,10 +5,10 @@ import type { CreateTradingBotInput } from '@features/bots-catalog/domain/entiti
 export const BOTS_QUERY_KEY = ['bots', 'list'] as const;
 export const botDetailQueryKey = (id: string) => ['bots', 'detail', id] as const;
 
-export function useBotsQuery() {
+export function useBotsQuery(includeDeleted = false) {
   return useQuery({
-    queryKey: BOTS_QUERY_KEY,
-    queryFn: () => container.getBotsUseCase.execute(),
+    queryKey: [...BOTS_QUERY_KEY, includeDeleted],
+    queryFn: () => container.getBotsUseCase.execute(includeDeleted),
   });
 }
 
@@ -49,6 +49,18 @@ export function useDeleteBotMutation() {
 
   return useMutation({
     mutationFn: (id: string) => container.deleteBotUseCase.execute(id),
+    onSuccess: (_result, id) => {
+      queryClient.invalidateQueries({ queryKey: BOTS_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: botDetailQueryKey(id) });
+    },
+  });
+}
+
+export function useRestoreBotMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => container.restoreBotUseCase.execute(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: BOTS_QUERY_KEY });
     },

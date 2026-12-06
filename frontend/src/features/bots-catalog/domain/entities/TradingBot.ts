@@ -1,13 +1,19 @@
 import botConfig from '@shared/utils/botConfig.json';
 
 export type BotConfig = typeof botConfig;
+export type TradingBotCategory =
+  | 'ORDER_FLOW_SCALPING'
+  | 'MOMENTUM_BREAKOUT'
+  | 'MEAN_REVERSION'
+  | 'XXX';
 
 export interface TradingBot {
   id: string;
+  deleted: boolean;
   name: string;
   codeName: string;
   version: string;
-  category: 'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION';
+  category: TradingBotCategory;
   primaryInstrument: string;
   supportedInstruments: string[];
   monthlyPriceUsd: number;
@@ -30,7 +36,7 @@ export interface TradingBot {
 
 export type CreateTradingBotInput = Omit<
   TradingBot,
-  'id' | 'version' | 'propFirmReady' | 'ninjaParameters'
+  'id' | 'deleted' | 'version' | 'propFirmReady' | 'ninjaParameters'
 > & {
   version?: string;
   propFirmReady?: boolean;

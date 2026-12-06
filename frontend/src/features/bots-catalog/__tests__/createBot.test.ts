@@ -4,7 +4,7 @@ import { CreateBotUseCase } from '@features/bots-catalog/application/use-cases/b
 import botConfig from '@shared/utils/botConfig.json';
 
 describe('CreateBotUseCase & MockBotRepository', () => {
-  it('should successfully create a new trading bot and prepend it to the catalog', async () => {
+  it('should create, soft-delete, and restore a trading bot', async () => {
     const repository = new MockBotRepository();
     const useCase = new CreateBotUseCase(repository);
 
@@ -49,6 +49,16 @@ describe('CreateBotUseCase & MockBotRepository', () => {
     const updatedBots = await repository.getAllBots();
     expect(updatedBots.length).toBe(initialCount + 1);
     expect(updatedBots[0].id).toBe(newBot.id); // Validar que se añade al inicio
+
+    await repository.deleteBot(newBot.id);
+    expect(await repository.getBotById(newBot.id)).toBeNull();
+    expect((await repository.getAllBots()).some((bot) => bot.id === newBot.id)).toBe(false);
+    expect(
+      (await repository.getAllBots(true)).find((bot) => bot.id === newBot.id)?.deleted
+    ).toBe(true);
+
+    await repository.restoreBot(newBot.id);
+    expect((await repository.getBotById(newBot.id))?.deleted).toBe(false);
   });
 
   it('should throw an error if bot name or codeName is empty', async () => {

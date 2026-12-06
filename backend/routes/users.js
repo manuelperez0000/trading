@@ -6,6 +6,7 @@ import { sendPasswordResetEmail } from "../config/mailer.js";
 import {
   clearPasswordResetToken,
   createUser,
+  deleteUserById,
   findSocialUserProfileById,
   findUserByEmail,
   findUserById,
@@ -445,6 +446,68 @@ router.patch("/:id/credentials", authenticate, requireAdmin, async (req, res, ne
       res,
       message: "Contraseña del usuario actualizada por el Administrador.",
       body: { user: toPublicUser(updated) },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.delete("/:id", authenticate, requireAdmin, async (req, res, next) => {
+  const targetId = req.params.id;
+  if (!isDatabaseId(targetId)) {
+    return responser.error({
+      res,
+      message: "El ID del usuario no es válido.",
+      status: 400,
+    });
+  }
+  if (
+    typeof req.body?.confirmation !== "string" ||
+    req.body.confirmation.trim().toLowerCase() !== "eliminar"
+  ) {
+    return responser.error({
+      res,
+      message: 'Debes escribir "eliminar" para confirmar el borrado.',
+      status: 400,
+    });
+  }
+  if (String(req.user.id) === String(targetId)) {
+    return responser.error({
+      res,
+      message: "No puedes eliminar tu propia cuenta de administrador.",
+      status: 400,
+    });
+  }
+
+  try {
+    const target = await findUserById(targetId);
+    if (!target) {
+      return responser.error({
+        res,
+        message: "No se encontró el cliente especificado.",
+        status: 404,
+      });
+    }
+    if (isUserAdmin(target)) {
+      return responser.error({
+        res,
+        message: "No se pueden eliminar cuentas de administrador.",
+        status: 403,
+      });
+    }
+
+    const deleted = await deleteUserById(targetId);
+    if (!deleted) {
+      return responser.error({
+        res,
+        message: "No se encontró el cliente especificado.",
+        status: 404,
+      });
+    }
+    return responser.success({
+      res,
+      message: "Cliente eliminado correctamente.",
+      body: { userId: String(deleted.id) },
     });
   } catch (error) {
     return next(error);

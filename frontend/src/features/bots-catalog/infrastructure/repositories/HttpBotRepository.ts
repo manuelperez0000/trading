@@ -7,8 +7,10 @@ import type { IBotRepository } from '@features/bots-catalog/domain/repositories/
 import { BotMapper } from '@features/bots-catalog/infrastructure/mappers/BotMapper';
 
 export class HttpBotRepository implements IBotRepository {
-  public async getAllBots(): Promise<TradingBot[]> {
-    const res = await httpClient.get<any>('/bots');
+  public async getAllBots(includeDeleted = false): Promise<TradingBot[]> {
+    const res = await httpClient.get<any>(
+      includeDeleted ? '/bots/admin' : '/bots'
+    );
     const rawList = Array.isArray(res)
       ? res
       : res && typeof res === 'object' && 'body' in res && Array.isArray((res as any).body?.bots)
@@ -60,6 +62,11 @@ export class HttpBotRepository implements IBotRepository {
 
   public async deleteBot(id: string): Promise<boolean> {
     await httpClient.delete<any>(`/bots/${id}`);
+    return true;
+  }
+
+  public async restoreBot(id: string): Promise<boolean> {
+    await httpClient.patch<any>(`/bots/${encodeURIComponent(id)}/restore`, {});
     return true;
   }
 

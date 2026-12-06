@@ -8,12 +8,14 @@ import type { IBotRepository } from '@features/bots-catalog/domain/repositories/
 export class MockBotRepository implements IBotRepository {
   private bots: TradingBot[] = structuredClone(TRADING_BOTS_CATALOG);
 
-  public async getAllBots(): Promise<TradingBot[]> {
-    return structuredClone(this.bots);
+  public async getAllBots(includeDeleted = false): Promise<TradingBot[]> {
+    return structuredClone(
+      includeDeleted ? this.bots : this.bots.filter((bot) => !bot.deleted)
+    );
   }
 
   public async getBotById(id: string): Promise<TradingBot | null> {
-    const found = this.bots.find((b) => b.id === id);
+    const found = this.bots.find((b) => b.id === id && !b.deleted);
     return found ? structuredClone(found) : null;
   }
 
@@ -26,6 +28,7 @@ export class MockBotRepository implements IBotRepository {
 
     const newBot: TradingBot = {
       id: newId,
+      deleted: false,
       name: input.name,
       codeName: input.codeName,
       version: input.version || 'v1.0.0 (NT8 64-bit)',
@@ -76,7 +79,15 @@ export class MockBotRepository implements IBotRepository {
   public async deleteBot(id: string): Promise<boolean> {
     const index = this.bots.findIndex((b) => b.id === id);
     if (index !== -1) {
-      this.bots.splice(index, 1);
+      this.bots[index] = { ...this.bots[index], deleted: true };
+    }
+    return true;
+  }
+
+  public async restoreBot(id: string): Promise<boolean> {
+    const index = this.bots.findIndex((b) => b.id === id);
+    if (index !== -1) {
+      this.bots[index] = { ...this.bots[index], deleted: false };
     }
     return true;
   }

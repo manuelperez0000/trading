@@ -6,6 +6,7 @@ import {
   deleteBot,
   findBotById,
   listBots,
+  restoreBot,
   updateBot,
 } from "../models/Bot.js";
 import responser from "../utils/responser.js";
@@ -19,6 +20,19 @@ router.get("/", async (req, res, next) => {
     return responser.success({
       res,
       message: "Herramientas listadas correctamente.",
+      body: { bots },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/admin", authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const bots = await listBots({ includeDeleted: true });
+    return responser.success({
+      res,
+      message: "Todos los bots listados correctamente.",
       body: { bots },
     });
   } catch (error) {
@@ -77,6 +91,40 @@ router.post("/", authenticate, requireAdmin, async (req, res, next) => {
     return next(error);
   }
 });
+
+router.patch(
+  "/:id/restore",
+  authenticate,
+  requireAdmin,
+  async (req, res, next) => {
+    if (!isDatabaseId(req.params.id)) {
+      return responser.error({
+        res,
+        message: "El ID de la herramienta no es válido.",
+        status: 400,
+      });
+    }
+
+    try {
+      const bot = await restoreBot(req.params.id);
+      if (!bot) {
+        return responser.error({
+          res,
+          message: "No se encontró el bot solicitado.",
+          status: 404,
+        });
+      }
+
+      return responser.success({
+        res,
+        message: "Bot restaurado correctamente.",
+        body: { bot },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
 
 router.put("/:id", authenticate, requireAdmin, async (req, res, next) => {
   if (!isDatabaseId(req.params.id)) {
@@ -137,7 +185,7 @@ router.delete("/:id", authenticate, requireAdmin, async (req, res, next) => {
 
     return responser.success({
       res,
-      message: "Herramienta eliminada correctamente.",
+      message: "Bot movido a eliminados correctamente.",
       body: { bot },
     });
   } catch (error) {

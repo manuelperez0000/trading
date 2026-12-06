@@ -72,6 +72,8 @@ http://localhost:3000/api/v1
 
 ### `GET /api/v1/subscriptions`
 - **Headers:** `Authorization: Bearer <token>`
+- Los clientes solo reciben sus propias licencias; los administradores reciben
+  la lista completa.
 - **Response `200 OK`:**
   ```json
   [
@@ -252,10 +254,18 @@ los reconcilia con los registros existentes.
 
 ## 5. Herramientas para bots (`/bots`)
 
-`GET /api/v1/bots` y `GET /api/v1/bots/:id` son públicos. Las operaciones
-`POST /api/v1/bots`, `PUT /api/v1/bots/:id` y `DELETE /api/v1/bots/:id`
-requieren token Bearer y que el usuario esté incluido en `ADMINS`.
+`GET /api/v1/bots` y `GET /api/v1/bots/:id` son públicos; el listado público
+solo incluye bots disponibles y los detalles de bots eliminados responden 404.
+`GET /api/v1/bots/admin` requiere token Bearer y permisos de administrador, y
+muestra bots disponibles y eliminados. Las
+operaciones `POST /api/v1/bots`, `PUT /api/v1/bots/:id`,
+`DELETE /api/v1/bots/:id` y `PATCH /api/v1/bots/:id/restore` requieren token
+Bearer y que el usuario esté incluido en `ADMINS`.
 `PUT` reemplaza todos los campos del bot.
+
+`DELETE /api/v1/bots/:id` realiza un borrado lógico y establece
+`deleted: true`, sin eliminar el registro. `PATCH /api/v1/bots/:id/restore`
+establece `deleted: false` para devolver el bot al catálogo.
 
 El cuerpo de `POST` y `PUT` contiene:
 
@@ -301,6 +311,104 @@ El cuerpo de `POST` y `PUT` contiene:
 `bot_config` debe incluir exactamente las 25 propiedades indicadas y respetar sus tipos (número o booleano). `win_rate` debe estar entre 0 y 100. `profit_factor`, `drawdown` no pueden ser negativos; `profit_1_year` sí puede ser
 negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 "status": <código HTTP> }`.
+
+### `POST /api/v1/botRequest/botLogin`
+- **Request Body:**
+  ```json
+  {
+    "email": "cliente@example.com",
+    "password": "contraseña",
+    "botId": "24"
+  }
+  ```
+- Valida las credenciales con bcrypt. Solo inicia sesión si encuentra una
+  membresía del usuario que no haya vencido, esté habilitada remotamente y
+  tenga un plan con `bot_access_enabled: true`. Si el plan es
+  `SPECIFIC_BOTS`, el ID solicitado también debe estar en `allowed_bot_ids`.
+  El bot debe existir y no estar eliminado.
+- **Response `200 OK`:** devuelve `body.login: true`, un token y el bot con
+  todos sus parámetros NinjaTrader. El token vence como máximo al vencimiento
+  de la membresía (y nunca dura más de 10 días).
+  ```json
+  {
+    "body": {
+      "login": true,
+      "token": "JWT_TOKEN",
+      "bot": {
+        "id": "24",
+        "Name": "FibMTFBotV2",
+        "Description": "Fibonacci 0.758/0.886 multitemporal con reglas de fondeo.",
+        "EntriesPerDirection": 1,
+        "IsExitOnSessionCloseStrategy": true,
+        "IsFillLimitOnTouch": false,
+        "TraceOrders": false,
+        "IsInstantiatedOnEachOptimizationIteration": true,
+        "BarsRequiredToTrade": 20,
+        "ExitOnSessionCloseSeconds": 30,
+        "FibLevel1": 0.758,
+        "FibLevel2": 0.886,
+        "StopOffsetPoints": 2,
+        "RatioRB": 1.4,
+        "ProfitTargetUSD": 200,
+        "MaxRiskUSD": 100,
+        "MaxContracts": 50,
+        "MaxTotalContracts": 50,
+        "MaxAddsPerGroup": 1,
+        "MaxGroupsPerDay": 2,
+        "StructLookback1H": 10,
+        "SwingLookback15m": 20,
+        "MinSwingTicks": 16,
+        "EmaFast1mPeriod": 9,
+        "EmaSlow1mPeriod": 21,
+        "StartTimeCT": 830,
+        "NoNewGroupsTimeCT": 1408,
+        "CancelPendingTimeCT": 1503,
+        "FlattenTimeCT": 1505,
+        "NoTradeStartCT": 1300,
+        "NoTradeEndCT": 1600,
+        "DrawSwingLines": true,
+        "DrawTradeLines": true,
+        "DrawTrendLabel": true,
+        "StopGroupsAfterLoss": true
+      },
+      "membership": {
+        "id": "17",
+        "expiresAt": "2027-01-01T00:00:00.000Z"
+      }
+    },
+    "message": "Inicio de sesión de NinjaTrader exitoso.",
+    "status": 200
+  }
+  ```
+- Las credenciales incorrectas responden `401`; los problemas de membresía o
+  acceso al bot responden `403`; y para un bot inexistente o eliminado, `404`.
+  Si la membresía que permite ese bot venció, el mensaje indica que está vencida
+  y que debe comunicarse con un administrador para renovarla. Para otros
+  problemas de membresía o acceso, el mensaje indica que debe comunicarse con
+  un administrador. Si el bot no existe o está eliminado, también se indica
+  que debe comunicarse con un administrador. Los errores incluyen
+  `body.login: false`.
+
+### `GET /api/v1/botRequest/availableBots`
+- No requiere autenticación. Devuelve los bots activos (no eliminados) con su
+  ID, nombre y descripción. La membresía del usuario determina si puede iniciar
+  sesión con un bot específico.
+- **Response `200 OK`:**
+  ```json
+  {
+    "body": {
+      "bots": [
+        {
+          "id": "24",
+          "Name": "FibMTFBotV2",
+          "Description": "Fibonacci 0.758/0.886 multitemporal con reglas de fondeo."
+        }
+      ]
+    },
+    "message": "Bots disponibles listados correctamente.",
+    "status": 200
+  }
+  ```
 
 ---
 
@@ -355,6 +463,34 @@ negativo. Las respuestas usan el sobre común `{ "body": ..., "message": "...",
 
 - **Response `201 Created`:** `{ "body": { "payment": { ... } }, "message": "...", "status": 201 }`.
 - Todas las solicitudes se guardan como `PENDING_REVIEW`; aprobar un pago y
-  activar la membresía son procesos separados.
+  asignar la licencia es una acción administrativa.
 - Las solicitudes inválidas responden `400`; un plan inexistente responde
   `404` y un plan inactivo responde `409`.
+
+### `GET /api/v1/payments`
+- Requiere autenticación; devuelve únicamente los pagos del usuario autenticado,
+  ordenados del más reciente al más antiguo.
+
+### `GET /api/v1/payments/pending`
+- Requiere autenticación de administrador; lista pagos pendientes con nombre y
+  correo del cliente para la bandeja de revisión.
+
+### `POST /api/v1/payments/:id/assign-license`
+- Requiere autenticación de administrador. Aprueba la solicitud dentro de una
+  transacción. Si el cliente ya tiene una membresía vigente del mismo plan,
+  suma la duración comprada a su vencimiento y conserva su licencia; si no,
+  crea una licencia cuyo período comienza al aprobar el pago. La licencia
+  queda vinculada al ID del plan pagado. La respuesta incluye `action`:
+  `extended`, `created` o `already_processed` si se reintenta un pago ya
+  aprobado. La operación es atómica e idempotente.
+- Stripe no se puede aprobar desde esta ruta mientras la solicitud no tenga
+  una confirmación real del procesador; el método Stripe actual solo registra
+  una solicitud y no realiza cargos.
+
+La respuesta de `GET /api/v1/subscriptions` incluye `subscriptionPlanId` en las
+licencias nuevas, que permite mostrar el plan pagado en el portal de cliente.
+
+### `DELETE /api/v1/users/:id`
+- Requiere administrador. No permite borrar cuentas de administrador ni la
+  propia cuenta. Requiere `{ "confirmation": "eliminar" }` y elimina el
+  cliente, sus pagos y las licencias asociadas.

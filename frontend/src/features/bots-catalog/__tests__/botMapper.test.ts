@@ -15,6 +15,7 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
       bot_config: botConfig,
       imagen: 'https://example.com/bot.jpg',
       descripcion: 'Estrategia algorítmica para NinjaTrader 8 con absorciones de Footprint.',
+      deleted: true,
       created_at: '2026-11-20T20:00:00.000Z',
       updated_at: '2026-11-20T20:00:00.000Z',
     };
@@ -23,6 +24,7 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
 
     expect(domainBot).toBeDefined();
     expect(domainBot.id).toBe('42');
+    expect(domainBot.deleted).toBe(true);
     expect(domainBot.name).toBe('Quantum OrderFlow Scalper V4');
     expect(domainBot.monthlyPriceUsd).toBe(149);
     expect(domainBot.winRatePercent).toBe(74.8);
@@ -38,7 +40,7 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
     const payload = BotMapper.toCreateBackendPayload({
       name: 'Delta Momentum Breakout',
       codeName: 'DeltaMomentumBreakout',
-      category: 'MOMENTUM_BREAKOUT',
+      category: 'XXX',
       primaryInstrument: 'ES 12-26',
       supportedInstruments: ['ES', 'MES'],
       monthlyPriceUsd: 179,
@@ -54,6 +56,7 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
     });
 
     expect(payload.nombre).toBe('Delta Momentum Breakout');
+    expect(payload.category).toBe('XXX');
     expect(payload.win_rate).toBe(71.2);
     expect(payload.profit_1_year).toBe(5600);
     expect(payload.profit_factor).toBe(2.35);

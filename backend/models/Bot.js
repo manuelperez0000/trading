@@ -3,12 +3,13 @@ import DEFAULT_BOT_CONFIG from "../utils/botConfig.js";
 
 const botFields = `
   id, nombre, profit_factor, win_rate, profit_1_year, drawdown,
-   imagen, descripcion, bot_config, created_at, updated_at
+   imagen, descripcion, bot_config, deleted, created_at, updated_at
 `;
 
 function toBot(bot) {
   return {
     ...bot,
+    deleted: Boolean(bot.deleted),
     profit_factor: Number(bot.profit_factor),
     win_rate: Number(bot.win_rate),
     profit_1_year: Number(bot.profit_1_year),
@@ -39,6 +40,10 @@ export async function initializeBotTable() {
   `);
   await pool.query(`
     ALTER TABLE bots
+    ADD COLUMN IF NOT EXISTS deleted BOOLEAN NOT NULL DEFAULT FALSE
+  `);
+  await pool.query(`
+    ALTER TABLE bots
     DROP COLUMN IF EXISTS precio_mensual,
     DROP COLUMN IF EXISTS moneda
   `);
@@ -66,10 +71,11 @@ export async function createBot(botData) {
   return toBot(rows[0]);
 }
 
-export async function listBots() {
+export async function listBots({ includeDeleted = false } = {}) {
   const { rows } = await pool.query(
     `SELECT ${botFields}
      FROM bots
+     ${includeDeleted ? "" : "WHERE deleted = FALSE"}
      ORDER BY created_at DESC, id DESC`,
   );
   return rows.map(toBot);
@@ -79,7 +85,7 @@ export async function findBotById(id) {
   const { rows } = await pool.query(
     `SELECT ${botFields}
      FROM bots
-     WHERE id = $1`,
+     WHERE id = $1 AND deleted = FALSE`,
     [id],
   );
   return rows[0] ? toBot(rows[0]) : null;
@@ -97,7 +103,7 @@ export async function updateBot(id, botData) {
          descripcion = $8,
          bot_config = COALESCE($9::jsonb, bot_config),
          updated_at = NOW()
-     WHERE id = $1
+     WHERE id = $1 AND deleted = FALSE
      RETURNING ${botFields}`,
     [
       id,
@@ -116,7 +122,21 @@ export async function updateBot(id, botData) {
 
 export async function deleteBot(id) {
   const { rows } = await pool.query(
-    `DELETE FROM bots
+    `UPDATE bots
+     SET deleted = TRUE,
+         updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${botFields}`,
+    [id],
+  );
+  return rows[0] ? toBot(rows[0]) : null;
+}
+
+export async function restoreBot(id) {
+  const { rows } = await pool.query(
+    `UPDATE bots
+     SET deleted = FALSE,
+         updated_at = NOW()
      WHERE id = $1
      RETURNING ${botFields}`,
     [id],

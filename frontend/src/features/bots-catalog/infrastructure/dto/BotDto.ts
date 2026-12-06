@@ -29,10 +29,16 @@ export const NinjaParameterDtoSchema = z.object({
 
 export const TradingBotDtoSchema = z.object({
   id: z.string(),
+  deleted: z.boolean().default(false),
   name: z.string(),
   code_name: z.string(),
   version: z.string(),
-  category: z.enum(['ORDER_FLOW_SCALPING', 'MOMENTUM_BREAKOUT', 'MEAN_REVERSION']),
+  category: z.enum([
+    'ORDER_FLOW_SCALPING',
+    'MOMENTUM_BREAKOUT',
+    'MEAN_REVERSION',
+    'XXX',
+  ]),
   primary_instrument: z.string(),
   supported_instruments: z.array(z.string()),
   monthly_price_usd: z.number(),
@@ -55,7 +61,12 @@ export const CreateTradingBotDtoSchema = z.object({
   name: z.string().min(3),
   code_name: z.string().min(3),
   version: z.string().default('v1.0.0 (NT8 64-bit)'),
-  category: z.enum(['ORDER_FLOW_SCALPING', 'MOMENTUM_BREAKOUT', 'MEAN_REVERSION']),
+  category: z.enum([
+    'ORDER_FLOW_SCALPING',
+    'MOMENTUM_BREAKOUT',
+    'MEAN_REVERSION',
+    'XXX',
+  ]),
   primary_instrument: z.string().min(2),
   supported_instruments: z.array(z.string()).min(1),
   monthly_price_usd: z.number().min(0),
@@ -79,6 +90,7 @@ export type CreateTradingBotDto = z.infer<typeof CreateTradingBotDtoSchema>;
  */
 export const BackendBotDtoSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
+  deleted: z.boolean().default(false),
   nombre: z.string(),
   profit_factor: z.coerce.number(),
   win_rate: z.coerce.number(),
@@ -97,6 +109,7 @@ export type BackendBotDto = z.infer<typeof BackendBotDtoSchema>;
 
 export const CreateBackendBotDtoSchema = z.object({
   nombre: z.string().min(1).max(200),
+  category: z.string().optional(),
   profit_factor: z.number().min(0),
   win_rate: z.number().min(0).max(100),
   profit_1_year: z.number(),

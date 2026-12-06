@@ -1,6 +1,12 @@
 import { Router } from "express";
 import authenticate from "../middleware/authenticate.js";
-import { createPaymentRecord } from "../models/Payment.js";
+import requireAdmin from "../middleware/requireAdmin.js";
+import {
+  assignLicenseToPayment,
+  createPaymentRecord,
+  listPaymentsByUserId,
+  listPendingPayments,
+} from "../models/Payment.js";
 import { findSubscriptionPlanByIdOrCode } from "../models/SubscriptionPlan.js";
 import { isStoredImageId } from "./images.js";
 import responser from "../utils/responser.js";
@@ -8,6 +14,32 @@ import responser from "../utils/responser.js";
 const router = Router();
 const supportedMethods = new Set(["BINANCE", "ZELLE", "STRIPE"]);
 const manualMethods = new Set(["BINANCE", "ZELLE"]);
+
+router.get("/", authenticate, async (req, res, next) => {
+  try {
+    const payments = await listPaymentsByUserId(req.user.id);
+    return responser.success({
+      res,
+      message: "Pagos listados correctamente.",
+      body: { payments },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/pending", authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const payments = await listPendingPayments();
+    return responser.success({
+      res,
+      message: "Pagos pendientes listados correctamente.",
+      body: { payments },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 function validatePaymentPayload(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -173,5 +205,69 @@ router.post("/", authenticate, async (req, res, next) => {
     return next(error);
   }
 });
+
+router.post(
+  "/:id/assign-license",
+  authenticate,
+  requireAdmin,
+  async (req, res, next) => {
+    if (!/^[1-9]\d{0,18}$/.test(req.params.id)) {
+      return responser.error({
+        res,
+        message: "El identificador del pago no es válido.",
+        status: 400,
+      });
+    }
+    try {
+      const result = await assignLicenseToPayment(req.params.id);
+      if (result.status === "not_found") {
+        return responser.error({
+          res,
+          message: "No se encontró el pago solicitado.",
+          status: 404,
+        });
+      }
+      if (result.status === "not_pending") {
+        return responser.error({
+          res,
+          message: "El pago ya no está pendiente de revisión.",
+          status: 409,
+        });
+      }
+      if (result.status === "unverified_stripe") {
+        return responser.error({
+          res,
+          message:
+            "No se puede asignar una licencia: Stripe aún no confirma un cobro real para esta solicitud.",
+          status: 409,
+        });
+      }
+      if (result.status === "already_processed") {
+        return responser.error({
+          res,
+          message:
+            "El pago ya fue procesado, pero su licencia ya no existe. Revisa las suscripciones antes de reintentar.",
+          status: 409,
+        });
+      }
+      return responser.success({
+        res,
+        message:
+          result.action === "extended"
+            ? "Pago aprobado y tiempo sumado a la membresía activa."
+            : result.action === "already_processed"
+              ? "Este pago ya había sido procesado."
+              : "Pago aprobado y licencia asignada correctamente.",
+        body: {
+          payment: result.payment,
+          subscription: result.subscription,
+          action: result.action,
+        },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
 
 export default router;

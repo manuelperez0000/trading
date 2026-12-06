@@ -189,6 +189,7 @@ const openApiDocument = {
     { name: "Publicaciones", description: "Publicaciones de la red social." },
     { name: "Bots", description: "Catálogo y administración de bots." },
     { name: "Imágenes", description: "Carga, reemplazo y eliminación de imágenes." },
+    { name: "Pagos", description: "Registro, revisión y aprobación de pagos de membresía." },
   ],
   paths: {
     "/": {
@@ -330,8 +331,56 @@ const openApiDocument = {
                 posts: { type: "array", items: ref("Post") },
               },
             },
+            { body: { profile: {}, posts: [] }, message: "Perfil social obtenido correctamente.", status: 200 },
           ),
           "400": badRequest,
+          "404": notFound,
+          "500": serverError,
+        },
+      },
+    },
+    "/users/{id}": {
+      delete: {
+        tags: ["Usuarios"],
+        summary: "Eliminar cuenta de cliente",
+        description:
+          "Requiere administrador. No permite eliminar cuentas de administrador ni la cuenta del propio administrador. Elimina las licencias y los pagos asociados al cliente.",
+        operationId: "deleteUser",
+        security: [{ bearerAuth: [] }],
+        parameters: [idParameter],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["confirmation"],
+                additionalProperties: false,
+                properties: {
+                  confirmation: { type: "string", enum: ["eliminar"] },
+                },
+              },
+              example: { confirmation: "eliminar" },
+            },
+          },
+        },
+        responses: {
+          "200": response(
+            "Cliente eliminado.",
+            {
+              type: "object",
+              required: ["userId"],
+              properties: { userId: { type: "string" } },
+            },
+            {
+              body: { userId: "12" },
+              message: "Cliente eliminado correctamente.",
+              status: 200,
+            },
+          ),
+          "400": badRequest,
+          "401": unauthorized,
+          "403": forbidden,
           "404": notFound,
           "500": serverError,
         },
@@ -649,6 +698,7 @@ const openApiDocument = {
       get: {
         tags: ["Bots"],
         summary: "Listar bots",
+        description: "Lista únicamente los bots disponibles; los eliminados se excluyen.",
         operationId: "listBots",
         responses: {
           "200": response(
@@ -679,12 +729,31 @@ const openApiDocument = {
           "201": response(
             "Bot creado.",
             botBody,
-            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta creada correctamente.", status: 201 },
+            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, deleted: false, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta creada correctamente.", status: 201 },
           ),
           "400": badRequest,
           "401": unauthorized,
           "403": forbidden,
           "413": requestTooLarge,
+          "500": serverError,
+        },
+      },
+    },
+    "/bots/admin": {
+      get: {
+        tags: ["Bots"],
+        summary: "Listar bots disponibles y eliminados",
+        description: "Requiere token Bearer y permisos de administrador (`ADMINS`).",
+        operationId: "listAllBotsForAdmin",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": response(
+            "Todos los bots listados.",
+            { type: "object", required: ["bots"], properties: { bots: { type: "array", items: ref("Bot") } } },
+            { body: { bots: [] }, message: "Todos los bots listados correctamente.", status: 200 },
+          ),
+          "401": unauthorized,
+          "403": forbidden,
           "500": serverError,
         },
       },
@@ -699,7 +768,7 @@ const openApiDocument = {
           "200": response(
             "Bot encontrado.",
             botBody,
-            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta encontrada.", status: 200 },
+            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, deleted: false, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta encontrada.", status: 200 },
           ),
           "400": badRequest,
           "404": notFound,
@@ -726,7 +795,7 @@ const openApiDocument = {
           "200": response(
             "Bot actualizado.",
             botBody,
-            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta actualizada correctamente.", status: 200 },
+            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, deleted: false, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta actualizada correctamente.", status: 200 },
           ),
           "400": badRequest,
           "401": unauthorized,
@@ -738,20 +807,161 @@ const openApiDocument = {
       },
       delete: {
         tags: ["Bots"],
-        summary: "Eliminar bot",
-        description: "Requiere Bearer y permisos de administrador.",
+        summary: "Mover bot a eliminados",
+        description: "Marca el bot con `deleted: true` sin eliminar el registro. Requiere Bearer y permisos de administrador.",
         operationId: "deleteBot",
         security: [{ bearerAuth: [] }],
         responses: {
           "200": response(
-            "Bot eliminado.",
+            "Bot movido a eliminados.",
             botBody,
-            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Herramienta eliminada correctamente.", status: 200 },
+            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, deleted: true, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Bot movido a eliminados correctamente.", status: 200 },
           ),
           "400": badRequest,
           "401": unauthorized,
           "403": forbidden,
           "404": notFound,
+          "500": serverError,
+        },
+      },
+    },
+    "/bots/{id}/restore": {
+      parameters: [idParameter],
+      patch: {
+        tags: ["Bots"],
+        summary: "Restaurar bot eliminado",
+        description: "Marca el bot con `deleted: false` y lo vuelve a publicar. Requiere Bearer y permisos de administrador.",
+        operationId: "restoreBot",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": response(
+            "Bot restaurado.",
+            botBody,
+            { body: { bot: { id: "1", nombre: "Bot de ejemplo", profit_factor: 2.5, win_rate: 72.5, profit_1_year: 4200, drawdown: 800, imagen: "https://example.com/bot.jpg", descripcion: "Descripción del bot.", bot_config: botConfigExample, deleted: false, created_at: "2026-11-18T20:00:00.000Z", updated_at: "2026-11-18T20:00:00.000Z" } }, message: "Bot restaurado correctamente.", status: 200 },
+          ),
+          "400": badRequest,
+          "401": unauthorized,
+          "403": forbidden,
+          "404": notFound,
+          "500": serverError,
+        },
+      },
+    },
+    "/botRequest/availableBots": {
+      get: {
+        tags: ["Bots"],
+        summary: "Listar bots disponibles para NinjaTrader",
+        description:
+          "Devuelve los bots activos (no eliminados) con su ID, nombre y descripción. No requiere autenticación; el acceso a cada bot se valida al iniciar sesión.",
+        operationId: "listAvailableNinjaTraderBots",
+        responses: {
+          "200": response(
+            "Bots disponibles listados.",
+            {
+              type: "object",
+              required: ["bots"],
+              properties: {
+                bots: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["id", "Name", "Description"],
+                    properties: {
+                      id: { type: "string" },
+                      Name: { type: "string" },
+                      Description: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+            {
+              body: {
+                bots: [
+                  {
+                    id: "24",
+                    Name: "FibMTFBotV2",
+                    Description:
+                      "Fibonacci 0.758/0.886 multitemporal con reglas de fondeo.",
+                  },
+                ],
+              },
+              message: "Bots disponibles listados correctamente.",
+              status: 200,
+            },
+          ),
+          "500": serverError,
+        },
+      },
+    },
+    "/botRequest/botLogin": {
+      post: {
+        tags: ["Bots"],
+        summary: "Iniciar sesión de NinjaTrader 8",
+        description:
+          "Valida el correo y la contraseña, y solo emite un token si el usuario tiene una membresía vigente con acceso habilitado para el bot solicitado. Los planes de bots específicos solo permiten los IDs configurados. El token vence como máximo al vencimiento de la membresía.",
+        operationId: "ninjaTraderBotLogin",
+        requestBody: jsonRequest("NinjaTraderBotLoginRequest", {
+          email: "cliente@example.com",
+          password: "contraseña",
+          botId: "24",
+        }),
+        responses: {
+          "200": response(
+            "Credenciales y acceso a la membresía validados.",
+            ref("NinjaTraderBotLoginResponse"),
+            {
+              body: {
+                login: true,
+                token: "JWT_TOKEN",
+                bot: {
+                  id: "24",
+                  Name: "FibMTFBotV2",
+                  Description: "Bot de ejemplo",
+                  EntriesPerDirection: 1,
+                  IsExitOnSessionCloseStrategy: true,
+                  IsFillLimitOnTouch: false,
+                  TraceOrders: false,
+                  IsInstantiatedOnEachOptimizationIteration: true,
+                  BarsRequiredToTrade: 20,
+                  ExitOnSessionCloseSeconds: 30,
+                  ...botConfigExample,
+                },
+                membership: {
+                  id: "17",
+                  expiresAt: "2027-01-01T00:00:00.000Z",
+                },
+              },
+              message: "Inicio de sesión de NinjaTrader exitoso.",
+              status: 200,
+            },
+          ),
+          "400": response(
+            "Faltan datos válidos para iniciar sesión.",
+            { type: "object", properties: { login: { type: "boolean", enum: [false] } } },
+            errorExample(400, "Debes enviar un correo, contraseña e ID de bot válidos."),
+          ),
+          "401": response(
+            "Correo o contraseña incorrectos.",
+            { type: "object", properties: { login: { type: "boolean", enum: [false] } } },
+            errorExample(401, "Correo o contraseña incorrectos."),
+          ),
+          "403": response(
+            "La membresía venció o no se pudo validar el acceso; el mensaje indica el siguiente paso.",
+            { type: "object", properties: { login: { type: "boolean", enum: [false] } } },
+            errorExample(
+              403,
+              "No se pudo validar el acceso a este bot. Debes comunicarte con un administrador.",
+            ),
+          ),
+          "404": response(
+            "El bot no existe o está eliminado.",
+            { type: "object", properties: { login: { type: "boolean", enum: [false] } } },
+            errorExample(
+              404,
+              "No se pudo validar el bot solicitado. Debes comunicarte con un administrador.",
+            ),
+          ),
           "500": serverError,
         },
       },
@@ -814,6 +1024,21 @@ const openApiDocument = {
       },
     },
     "/payments": {
+      get: {
+        tags: ["Pagos"],
+        summary: "Listar pagos del usuario autenticado",
+        operationId: "listMyPayments",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": response("Pagos del usuario.", {
+            type: "object",
+            required: ["payments"],
+            properties: { payments: { type: "array", items: ref("Payment") } },
+          }),
+          "401": unauthorized,
+          "500": serverError,
+        },
+      },
       post: {
         tags: ["Pagos"],
         summary: "Registrar una solicitud de pago de membresía",
@@ -837,6 +1062,55 @@ const openApiDocument = {
           "401": unauthorized,
           "404": notFound,
           "409": response("El plan no está disponible.", emptyBody),
+          "500": serverError,
+        },
+      },
+    },
+    "/payments/pending": {
+      get: {
+        tags: ["Pagos"],
+        summary: "Listar solicitudes de pago pendientes",
+        operationId: "listPendingPayments",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": response("Pagos pendientes para revisión administrativa.", {
+            type: "object",
+            required: ["payments"],
+            properties: { payments: { type: "array", items: ref("Payment") } },
+          }),
+          "401": unauthorized,
+          "403": forbidden,
+          "500": serverError,
+        },
+      },
+    },
+    "/payments/{id}/assign-license": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Aprobar pago y asignar licencia",
+        description:
+          "Requiere administrador. Actualiza el pago dentro de una transacción. Si el cliente ya tiene una membresía vigente del mismo plan, suma la duración comprada a su vencimiento; de lo contrario crea una licencia. Stripe no es asignable mientras no exista confirmación de un cobro real.",
+        operationId: "assignPaymentLicense",
+        security: [{ bearerAuth: [] }],
+        parameters: [idParameter],
+        responses: {
+          "200": response("Pago aprobado y membresía asignada o extendida.", {
+            type: "object",
+            required: ["payment", "subscription", "action"],
+            properties: {
+              payment: ref("Payment"),
+              subscription: ref("Subscription"),
+              action: {
+                type: "string",
+                enum: ["created", "extended", "already_processed"],
+              },
+            },
+          }),
+          "400": badRequest,
+          "401": unauthorized,
+          "403": forbidden,
+          "404": notFound,
+          "409": response("El pago no puede aprobarse.", emptyBody),
           "500": serverError,
         },
       },
@@ -956,7 +1230,10 @@ const openApiDocument = {
       get: {
         tags: ["Suscripciones"],
         summary: "Listar suscripciones y licencias de clientes",
+        description:
+          "Requiere autenticación. Los clientes solo reciben sus propias licencias; los administradores reciben todas.",
         operationId: "listSubscriptions",
+        security: [{ bearerAuth: [] }],
         responses: {
           "200": response("Suscripciones listadas.", {
             type: "object",
@@ -965,6 +1242,7 @@ const openApiDocument = {
               subscriptions: { type: "array", items: ref("Subscription") },
             },
           }),
+          "401": unauthorized,
           "500": serverError,
         },
       },
@@ -1235,6 +1513,7 @@ const openApiDocument = {
           "imagen",
           "descripcion",
           "bot_config",
+          "deleted",
           "created_at",
           "updated_at",
         ],
@@ -1248,8 +1527,112 @@ const openApiDocument = {
           imagen: { type: "string", maxLength: 2048 },
           descripcion: { type: "string" },
           bot_config: { $ref: "#/components/schemas/BotConfig" },
+          deleted: { type: "boolean" },
           created_at: { type: "string", format: "date-time" },
           updated_at: { type: "string", format: "date-time" },
+        },
+      },
+      NinjaTraderBotLoginRequest: {
+        type: "object",
+        additionalProperties: false,
+        required: ["email", "password", "botId"],
+        properties: {
+          email: { type: "string", format: "email" },
+          password: { type: "string", format: "password" },
+          botId: { type: "string", pattern: "^[1-9][0-9]{0,18}$" },
+        },
+      },
+      NinjaTraderBotLoginResponse: {
+        type: "object",
+        required: ["login", "token", "bot", "membership"],
+        properties: {
+          login: { type: "boolean", enum: [true] },
+          token: { type: "string" },
+          bot: {
+            type: "object",
+            required: [
+              "id",
+              "Name",
+              "Description",
+              "EntriesPerDirection",
+              "IsExitOnSessionCloseStrategy",
+              "IsFillLimitOnTouch",
+              "TraceOrders",
+              "IsInstantiatedOnEachOptimizationIteration",
+              "BarsRequiredToTrade",
+              "ExitOnSessionCloseSeconds",
+              "FibLevel1",
+              "FibLevel2",
+              "StopOffsetPoints",
+              "RatioRB",
+              "ProfitTargetUSD",
+              "MaxRiskUSD",
+              "MaxContracts",
+              "MaxTotalContracts",
+              "MaxAddsPerGroup",
+              "MaxGroupsPerDay",
+              "StructLookback1H",
+              "SwingLookback15m",
+              "MinSwingTicks",
+              "EmaFast1mPeriod",
+              "EmaSlow1mPeriod",
+              "StartTimeCT",
+              "NoNewGroupsTimeCT",
+              "CancelPendingTimeCT",
+              "FlattenTimeCT",
+              "NoTradeStartCT",
+              "NoTradeEndCT",
+              "DrawSwingLines",
+              "DrawTradeLines",
+              "DrawTrendLabel",
+              "StopGroupsAfterLoss",
+            ],
+            properties: {
+              id: { type: "string" },
+              Name: { type: "string" },
+              Description: { type: "string" },
+              EntriesPerDirection: { type: "integer" },
+              IsExitOnSessionCloseStrategy: { type: "boolean" },
+              IsFillLimitOnTouch: { type: "boolean" },
+              TraceOrders: { type: "boolean" },
+              IsInstantiatedOnEachOptimizationIteration: { type: "boolean" },
+              BarsRequiredToTrade: { type: "integer" },
+              ExitOnSessionCloseSeconds: { type: "integer" },
+              FibLevel1: { type: "number" },
+              FibLevel2: { type: "number" },
+              StopOffsetPoints: { type: "number" },
+              RatioRB: { type: "number" },
+              ProfitTargetUSD: { type: "number" },
+              MaxRiskUSD: { type: "number" },
+              MaxContracts: { type: "integer" },
+              MaxTotalContracts: { type: "integer" },
+              MaxAddsPerGroup: { type: "integer" },
+              MaxGroupsPerDay: { type: "integer" },
+              StructLookback1H: { type: "integer" },
+              SwingLookback15m: { type: "integer" },
+              MinSwingTicks: { type: "integer" },
+              EmaFast1mPeriod: { type: "integer" },
+              EmaSlow1mPeriod: { type: "integer" },
+              StartTimeCT: { type: "integer" },
+              NoNewGroupsTimeCT: { type: "integer" },
+              CancelPendingTimeCT: { type: "integer" },
+              FlattenTimeCT: { type: "integer" },
+              NoTradeStartCT: { type: "integer" },
+              NoTradeEndCT: { type: "integer" },
+              DrawSwingLines: { type: "boolean" },
+              DrawTradeLines: { type: "boolean" },
+              DrawTrendLabel: { type: "boolean" },
+              StopGroupsAfterLoss: { type: "boolean" },
+            },
+          },
+          membership: {
+            type: "object",
+            required: ["id", "expiresAt"],
+            properties: {
+              id: { type: "string" },
+              expiresAt: { type: "string", format: "date-time" },
+            },
+          },
         },
       },
       BotRequest: {
@@ -1403,6 +1786,7 @@ const openApiDocument = {
           "paymentFor",
           "description",
           "status",
+          "subscriptionId",
           "createdAt",
           "updatedAt",
         ],
@@ -1438,6 +1822,9 @@ const openApiDocument = {
             type: "string",
             enum: ["PENDING_REVIEW", "APPROVED", "REJECTED"],
           },
+          subscriptionId: { type: "string", nullable: true },
+          clientName: { type: "string", nullable: true },
+          email: { type: "string", nullable: true },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },
@@ -1470,6 +1857,7 @@ const openApiDocument = {
           email: { type: "string", format: "email" },
           ninjaAccountName: { type: "string" },
           licenseKey: { type: "string" },
+          subscriptionPlanId: { type: "string", nullable: true },
           planTier: { type: "string" },
           subscriptionCycle: { type: "string" },
           remoteEnabled: { type: "boolean" },

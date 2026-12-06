@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Building2,
   AlertTriangle,
@@ -43,6 +44,7 @@ import {
   useUpdateUserProfileMutation,
   useUserProfileQuery,
 } from '@features/account/application/hooks/useAccount';
+import { usePaymentsQuery } from '@features/account/application/hooks/usePayments';
 
 const useDateLocale = () => {
   const { lang } = useI18n();
@@ -246,6 +248,7 @@ type MembershipPaymentMethod = 'binance' | 'zelle' | 'stripe';
 
 export const MyLicensesPage: React.FC = () => {
   const { lang } = useI18n();
+  const navigate = useNavigate();
   const { data: plans = [], isLoading, error } = useSubscriptionPlansQuery();
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
@@ -417,6 +420,7 @@ export const MyLicensesPage: React.FC = () => {
       setPaymentReference('');
       setProofImageId('');
       setProofImageUrl('');
+      navigate('/billing');
     } catch (paymentError) {
       toast.danger(
         isSpanish ? 'No se pudo registrar el pago' : 'Payment could not be recorded',
@@ -880,6 +884,12 @@ export const MyLicensesPage: React.FC = () => {
 export const BillingHistoryPage: React.FC = () => {
   const { t } = useI18n();
   const dateLocale = useDateLocale();
+  const {
+    data: payments = [],
+    isLoading: isLoadingPayments,
+    isError: isPaymentsError,
+    error: paymentsError,
+  } = usePaymentsQuery();
   const { data: invoices = [], isLoading: isLoadingInvoices } = useInvoicesQuery();
   const { data: summary, isLoading: isLoadingSummary } = useBillingSummaryQuery();
   const downloadPdfMutation = useDownloadInvoicePdfMutation();
@@ -944,6 +954,93 @@ Gracias por confiar en Trading Life Academy.`;
           {t.account.billingSubtitle}
         </p>
       </div>
+
+      <Card className="overflow-hidden">
+        <div className="border-b border-slate-800 px-5 py-4">
+          <h2 className="text-base font-bold text-white">
+            Pagos de membresía
+          </h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Las solicitudes permanecen pendientes hasta que un administrador revise y apruebe el pago.
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th className="px-4 py-3">Fecha</th>
+                <th className="px-4 py-3">Membresía</th>
+                <th className="px-4 py-3">Método</th>
+                <th className="px-4 py-3 text-right">Importe</th>
+                <th className="px-4 py-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70 text-sm">
+              {isLoadingPayments ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-7 text-center text-slate-400">
+                    Cargando pagos...
+                  </td>
+                </tr>
+              ) : isPaymentsError ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-7 text-center text-rose-300">
+                    {paymentsError instanceof Error
+                      ? paymentsError.message
+                      : 'No se pudieron cargar los pagos.'}
+                  </td>
+                </tr>
+              ) : payments.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-7 text-center text-slate-400">
+                    Aún no tienes pagos de membresía registrados.
+                  </td>
+                </tr>
+              ) : (
+                payments.map((payment) => (
+                  <tr key={payment.id} className="hover:bg-slate-800/30">
+                    <td className="px-4 py-3.5 text-xs text-slate-300">
+                      {new Date(payment.createdAt).toLocaleString(dateLocale, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="font-medium text-white">
+                        {payment.paymentFor.name || payment.description}
+                      </div>
+                      {payment.reference && (
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          Ref. {payment.reference}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-slate-300">
+                      {payment.method === 'BINANCE'
+                        ? 'Binance'
+                        : payment.method === 'ZELLE'
+                          ? 'Zelle'
+                          : 'Stripe'}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-mono font-semibold text-white">
+                      {formatUsd(payment.amount)}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {payment.status === 'APPROVED' ? (
+                        <Badge variant="emerald">Aprobado</Badge>
+                      ) : payment.status === 'REJECTED' ? (
+                        <Badge variant="rose">Rechazado</Badge>
+                      ) : (
+                        <Badge variant="amber">Pendiente</Badge>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="p-5 flex items-center gap-4">

@@ -16,8 +16,8 @@ try {
   await initializeBotTable();
   await initializeSocialTables();
   await initializeSubscriptionPlanTable();
-  await initializePaymentTable();
   await initializeSubscriptionTable();
+  await initializePaymentTable();
   const server = app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
   });

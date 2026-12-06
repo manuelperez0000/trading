@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BadgeCheck,
   Bot,
   ChevronDown,
   ChevronLeft,
@@ -195,6 +196,11 @@ export const PlatformShellLayout: React.FC = () => {
           to: '/my-subscriptions',
           label: t.nav.myLicenses,
           icon: <KeyRound className="h-4 w-4 shrink-0 text-sky-400" />,
+        },
+        {
+          to: '/my-memberships',
+          label: lang === 'es' ? 'Mis subscripciones' : 'My subscriptions',
+          icon: <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-400" />,
         },
       ],
     },
@@ -434,11 +440,12 @@ export const PlatformShellLayout: React.FC = () => {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // 2) Un Administrador que visite rutas exclusivas de Cliente (/dashboard, /my-bots, /my-subscriptions, /billing) va a su Consola Admin
+  // 2) Un Administrador que visite rutas exclusivas de Cliente va a su Consola Admin
   const isClientExclusiveRoute =
     location.pathname === '/dashboard' ||
     location.pathname.startsWith('/my-bots') ||
     location.pathname.startsWith('/my-subscriptions') ||
+    location.pathname.startsWith('/my-memberships') ||
     location.pathname.startsWith('/billing');
 
   if (isAuthenticated && isAdmin && isClientExclusiveRoute) {

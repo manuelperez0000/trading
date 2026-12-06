@@ -24,12 +24,13 @@ export class BotMapper {
       const dto = BackendBotDtoSchema.parse(r);
       return {
         id: dto.id,
+        deleted: dto.deleted,
         name: dto.nombre,
         codeName: dto.nombre.replace(/[^a-zA-Z0-9]/g, '') || 'TradingBot',
         version: r.version || 'v1.0.0 (NT8 64-bit)',
         category:
           r.category &&
-          ['ORDER_FLOW_SCALPING', 'MOMENTUM_BREAKOUT', 'MEAN_REVERSION'].includes(r.category)
+          ['ORDER_FLOW_SCALPING', 'MOMENTUM_BREAKOUT', 'MEAN_REVERSION', 'XXX'].includes(r.category)
             ? r.category
             : 'ORDER_FLOW_SCALPING',
         primaryInstrument: r.primary_instrument || 'NQ 12-26',
@@ -62,6 +63,7 @@ export class BotMapper {
     const dto = TradingBotDtoSchema.parse(raw);
     return {
       id: dto.id,
+      deleted: dto.deleted,
       name: dto.name,
       codeName: dto.code_name,
       version: dto.version,
@@ -90,6 +92,7 @@ export class BotMapper {
   public static toDto(entity: TradingBot): TradingBotDto {
     return {
       id: entity.id,
+      deleted: entity.deleted,
       name: entity.name,
       code_name: entity.codeName,
       version: entity.version,
@@ -146,6 +149,7 @@ export class BotMapper {
   public static toCreateBackendPayload(input: CreateTradingBotInput): CreateBackendBotDto {
     const raw: CreateBackendBotDto = {
       nombre: input.name,
+      category: input.category,
       profit_factor: Number(input.profitFactor ?? 2.0),
       win_rate: Number(input.winRatePercent ?? 72.5),
       profit_1_year: Number(input.profit1Year),

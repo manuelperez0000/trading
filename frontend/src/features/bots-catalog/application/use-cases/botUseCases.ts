@@ -7,8 +7,8 @@ import type { IBotRepository } from '@features/bots-catalog/domain/repositories/
 export class GetBotsUseCase {
   constructor(private readonly repository: IBotRepository) {}
 
-  public async execute(): Promise<TradingBot[]> {
-    return this.repository.getAllBots();
+  public async execute(includeDeleted = false): Promise<TradingBot[]> {
+    return this.repository.getAllBots(includeDeleted);
   }
 }
 
@@ -51,6 +51,15 @@ export class DeleteBotUseCase {
   public async execute(id: string): Promise<boolean> {
     if (!id.trim()) throw new Error('ID de bot inválido.');
     return this.repository.deleteBot(id);
+  }
+}
+
+export class RestoreBotUseCase {
+  constructor(private readonly repository: IBotRepository) {}
+
+  public async execute(id: string): Promise<boolean> {
+    if (!id.trim()) throw new Error('ID de bot inválido.');
+    return this.repository.restoreBot(id);
   }
 }
 

@@ -9,13 +9,28 @@ import {
   setGlobalKillSwitchRecords,
   updateSubscriptionRecord,
 } from "../models/Subscription.js";
+import { findUserById, isUserAdmin } from "../models/User.js";
 import responser from "../utils/responser.js";
 
 const router = Router();
 
-router.get("/", async (req, res, next) => {
+router.get("/", authenticate, async (req, res, next) => {
   try {
-    const subscriptions = await listSubscriptions();
+    const user = await findUserById(req.user.id);
+    if (!user) {
+      return responser.error({
+        res,
+        message: "No se encontró el usuario autenticado.",
+        status: 401,
+      });
+    }
+    const allSubscriptions = await listSubscriptions();
+    const subscriptions = isUserAdmin(user)
+      ? allSubscriptions
+      : allSubscriptions.filter(
+          (subscription) =>
+            subscription.email.toLowerCase() === user.email.toLowerCase(),
+        );
     return responser.success({
       res,
       message: "Suscripciones listadas correctamente.",

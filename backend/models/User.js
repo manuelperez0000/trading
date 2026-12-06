@@ -169,6 +169,43 @@ export async function findUserById(id) {
   return rows[0] ?? null;
 }
 
+export async function deleteUserById(id) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT id, email
+       FROM users
+       WHERE id = $1
+       FOR UPDATE`,
+      [id],
+    );
+    if (!rows[0]) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    await client.query(
+      `DELETE FROM subscriptions
+       WHERE lower(email) = lower($1)`,
+      [rows[0].email],
+    );
+    const deleted = await client.query(
+      `DELETE FROM users
+       WHERE id = $1
+       RETURNING id`,
+      [id],
+    );
+    await client.query("COMMIT");
+    return deleted.rows[0] ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function findSocialUserProfileById(userId, currentUserId = null) {
   const { rows } = await pool.query(
     `SELECT

@@ -31,6 +31,7 @@ import {
   UserProfilePage,
 } from '@features/account/presentation/pages/AccountPages';
 import { ClientDashboardPage } from '@features/account/presentation/pages/ClientDashboardPage';
+import { MySubscriptionsPage } from '@features/account/presentation/pages/MySubscriptionsPage';
 import { LandingPage } from '@features/landing/presentation/pages/LandingPage';
 import { NotFoundPage } from '@shared/ui/NotFoundPage';
 
@@ -97,9 +98,10 @@ const AppRoutes: React.FC = () => {
       <Route path="/suscripciones" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/admin/suscripciones" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/bots" element={<Navigate to="/catalog" replace />} />
-      <Route path="/licenses" element={<Navigate to="/my-subscriptions" replace />} />
-      <Route path="/my-licenses" element={<Navigate to="/my-subscriptions" replace />} />
-      <Route path="/mis-licencias" element={<Navigate to="/my-subscriptions" replace />} />
+      <Route path="/licenses" element={<Navigate to="/my-memberships" replace />} />
+      <Route path="/my-licenses" element={<Navigate to="/my-memberships" replace />} />
+      <Route path="/mis-licencias" element={<Navigate to="/my-memberships" replace />} />
+      <Route path="/mis-suscripciones" element={<Navigate to="/my-memberships" replace />} />
       <Route path="/mis-bots" element={<Navigate to="/my-bots" replace />} />
 
       {/* Plantilla Administrativa y Portal Trader con Menú Lateral Colapsable */}
@@ -146,6 +148,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/catalog/:botId" element={<BotDetailPage />} />
         <Route path="/my-bots" element={<MyBotsPage />} />
         <Route path="/my-subscriptions" element={<MyLicensesPage />} />
+        <Route path="/my-memberships" element={<MySubscriptionsPage />} />
         <Route path="/billing" element={<BillingHistoryPage />} />
         <Route path="/profile" element={<UserProfilePage />} />
 

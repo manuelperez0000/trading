@@ -6,6 +6,7 @@ export const SubscriptionApiDtoSchema = z.object({
   email: z.string().email(),
   ninja_account_name: z.string(),
   license_key: z.string(),
+  subscription_plan_id: z.string().nullable().optional(),
   plan_tier: z.enum([
     'MEMBERSHIP_MONTHLY',
     'MEMBERSHIP_ANNUAL',

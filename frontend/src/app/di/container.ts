@@ -47,6 +47,7 @@ import {
   GetBotDetailUseCase,
   GetBotsUseCase,
   LinkBotToLicenseUseCase,
+  RestoreBotUseCase,
   UpdateBotUseCase,
 } from '@features/bots-catalog/application/use-cases/botUseCases';
 
@@ -106,6 +107,7 @@ class AppDependencyContainer {
   public createBotUseCase: CreateBotUseCase;
   public updateBotUseCase: UpdateBotUseCase;
   public deleteBotUseCase: DeleteBotUseCase;
+  public restoreBotUseCase: RestoreBotUseCase;
   public getBotDetailUseCase: GetBotDetailUseCase;
   public linkBotToLicenseUseCase: LinkBotToLicenseUseCase;
 
@@ -175,6 +177,7 @@ class AppDependencyContainer {
     this.createBotUseCase = new CreateBotUseCase(this.botRepository);
     this.updateBotUseCase = new UpdateBotUseCase(this.botRepository);
     this.deleteBotUseCase = new DeleteBotUseCase(this.botRepository);
+    this.restoreBotUseCase = new RestoreBotUseCase(this.botRepository);
     this.getBotDetailUseCase = new GetBotDetailUseCase(this.botRepository);
     this.linkBotToLicenseUseCase = new LinkBotToLicenseUseCase(this.botRepository);
 

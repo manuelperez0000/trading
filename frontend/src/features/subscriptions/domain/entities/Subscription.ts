@@ -27,6 +27,7 @@ export interface Subscription {
   email: string;
   ninjaAccountName: string;
   licenseKey: string;
+  subscriptionPlanId?: string | null;
   planTier: PlanTier;
   subscriptionCycle?: SubscriptionCycle;
   /** Estado deseado por el Administrador en el Panel Web */

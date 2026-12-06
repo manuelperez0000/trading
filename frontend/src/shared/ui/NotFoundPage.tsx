@@ -57,7 +57,7 @@ export const NotFoundPage: React.FC = () => {
                 Catálogo de Bots
               </Button>
             </Link>
-            <Link to="/my-subscriptions">
+            <Link to="/my-memberships">
               <Button variant="secondary" size="md" className="w-full">
                 <KeyRound className="h-4 w-4" />
                 Mis Licencias

@@ -67,14 +67,14 @@ export const ClientDashboardPage: React.FC = () => {
           : 'Technical details, metrics and .cs download for NinjaTrader 8',
     },
     {
-      to: '/my-subscriptions',
+      to: '/my-memberships',
       icon: <KeyRound className="h-4 w-4 text-sky-400" />,
       iconBg: 'bg-sky-500/15',
-      title: lang === 'es' ? 'Mis Licencias & HWID' : 'My Licenses & HWID',
+      title: lang === 'es' ? 'Mis subscripciones' : 'My subscriptions',
       desc:
         lang === 'es'
-          ? 'Consulta tu llave y libera tu Machine ID'
-          : 'Check your key and reset your Machine ID',
+          ? 'Consulta tus membresías activas y pendientes, junto con su vencimiento'
+          : 'Review active and pending memberships, including their expiration',
     },
     {
       to: '/billing',
@@ -147,10 +147,10 @@ export const ClientDashboardPage: React.FC = () => {
               {lang === 'es' ? 'Descargar Mis Bots' : 'Download My Bots'}
             </Button>
           </Link>
-          <Link to="/my-subscriptions">
+          <Link to="/my-memberships">
             <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
               <KeyRound className="h-3.5 w-3.5 text-amber-400" />
-              {lang === 'es' ? 'Mis Licencias' : 'My Licenses'}
+              {lang === 'es' ? 'Mis subscripciones' : 'My subscriptions'}
             </Button>
           </Link>
         </div>
@@ -249,7 +249,7 @@ export const ClientDashboardPage: React.FC = () => {
                   <span>Hardware (HWID)</span>
                 </span>
                 <Link
-                  to="/my-subscriptions"
+                  to="/my-memberships"
                   className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 underline"
                 >
                   {lang === 'es' ? 'Gestionar' : 'Manage'}

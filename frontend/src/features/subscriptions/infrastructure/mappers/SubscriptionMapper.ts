@@ -15,6 +15,9 @@ export class SubscriptionMapper {
         email: String(u.email),
         ninjaAccountName: String(u.ninjaAccountName || 'Sim101'),
         licenseKey: String(u.licenseKey),
+        subscriptionPlanId: u.subscriptionPlanId
+          ? String(u.subscriptionPlanId)
+          : null,
         planTier: u.planTier || 'MEMBERSHIP_MONTHLY',
         subscriptionCycle: u.subscriptionCycle,
         remoteEnabled: Boolean(u.remoteEnabled),
@@ -38,6 +41,7 @@ export class SubscriptionMapper {
       email: dto.email,
       ninjaAccountName: dto.ninja_account_name,
       licenseKey: dto.license_key,
+      subscriptionPlanId: dto.subscription_plan_id ?? null,
       planTier: dto.plan_tier,
       remoteEnabled: dto.remote_enabled,
       syncState: dto.sync_state,
@@ -60,6 +64,7 @@ export class SubscriptionMapper {
       email: entity.email,
       ninja_account_name: entity.ninjaAccountName,
       license_key: entity.licenseKey,
+      subscription_plan_id: entity.subscriptionPlanId ?? null,
       plan_tier: entity.planTier,
       remote_enabled: entity.remoteEnabled,
       sync_state: entity.syncState,
