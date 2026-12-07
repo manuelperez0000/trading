@@ -1422,6 +1422,9 @@ export const BotsCatalogPage: React.FC = () => {
                       <div className="text-xs font-mono text-slate-400">
                         {bot.codeName} • {bot.version}
                       </div>
+                      <div className="break-all font-mono text-[10px] text-slate-500">
+                        ID: {bot.id}
+                      </div>
                     </div>
                   </div>
                   <Badge variant="emerald">{bot.primaryInstrument}</Badge>
