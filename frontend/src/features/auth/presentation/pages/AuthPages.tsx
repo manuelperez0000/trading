@@ -30,10 +30,10 @@ const AuthShell: React.FC<{
   children: React.ReactNode;
 }> = ({ title, subtitle, maxWidthClass = 'max-w-md', children }) => {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-10 relative overflow-hidden">
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <LanguageSwitcherButton />
-        <ThemeToggleButton />
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 pt-4 pb-10 sm:py-10 relative overflow-hidden">
+      <div className="w-full flex justify-end items-center gap-2 mb-3 sm:mb-0 sm:w-auto sm:absolute sm:top-4 sm:right-4 z-20">
+        <LanguageSwitcherButton className="h-9" />
+        <ThemeToggleButton className="h-9" />
       </div>
       <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl" />
 
@@ -43,17 +43,19 @@ const AuthShell: React.FC<{
             <img
               src="/tla-logo.jpg"
               alt="Trading Life Academy"
-              className="h-20 w-20 rounded-2xl object-cover border-2 border-amber-500/50 shadow-xl shadow-amber-500/20 mb-3 hover:scale-105 transition-transform"
+              className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-amber-500/50 shadow-xl shadow-amber-500/20 mb-3 hover:scale-105 transition-transform"
             />
           </Link>
-          <Badge variant="amber">Trading Life Academy • Portal Educativo</Badge>
+          <Badge variant="amber" className="text-center">
+            Trading Life Academy • Portal Educativo
+          </Badge>
           <span className="text-[11px] font-bold tracking-widest text-amber-400 uppercase mt-1.5">
             Learn • Trade • Grow
           </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">
+          <h1 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-white">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">{subtitle}</p>
         </div>
 
         {/* Aviso Anti-Phishing de Transparencia Exigido por Proveedores de Dominio */}
@@ -64,7 +66,7 @@ const AuthShell: React.FC<{
           </span>
         </div>
 
-        <Card className="p-6 border-slate-800 bg-slate-900/80">{children}</Card>
+        <Card className="p-4 sm:p-6 border-slate-800 bg-slate-900/80">{children}</Card>
       </div>
     </div>
   );

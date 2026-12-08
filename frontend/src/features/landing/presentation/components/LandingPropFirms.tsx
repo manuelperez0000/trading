@@ -187,8 +187,8 @@ export const LandingPropFirms: React.FC = () => {
       <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Encabezado Principal de Alto Impacto */}
         <div className="text-center max-w-4xl mx-auto space-y-5 mb-14">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 px-4 py-1.5 text-xs font-bold text-amber-300 shadow-lg shadow-amber-500/15">
-            <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
+          <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/50 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold leading-snug text-amber-300 shadow-lg shadow-amber-500/15">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
             <span>
               {lang === 'es'
                 ? 'PERFILES PRECONFIGURADOS • LUCID TRADING • MY FUNDED FUTURES (MFFU) • TRADEIFY • CUENTAS REALES'
@@ -334,17 +334,17 @@ export const LandingPropFirms: React.FC = () => {
               {/* Columna Izquierda del Panel: Parámetros del Perfil Seleccionado */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 border border-amber-500/40 shadow-lg">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-950 border border-amber-500/40 shadow-lg">
                       {activeProfile.icon}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-black text-white">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-lg sm:text-xl font-black text-white">
                           {lang === 'es' ? 'Blindaje Activo:' : 'Active Shield:'}{' '}
                           <span className="text-amber-400">{activeProfile.name}</span>
                         </h3>
-                        <Badge variant="emerald" pulse className="text-[10px]">
+                        <Badge variant="emerald" pulse className="shrink-0 text-[10px]">
                           PROTECCIÓN ON
                         </Badge>
                       </div>
@@ -408,21 +408,21 @@ export const LandingPropFirms: React.FC = () => {
               </div>
 
               {/* Columna Derecha del Panel: Medidor Visual de Blindaje Anti-Quiebra */}
-              <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-4">
-                <div className="flex items-center justify-between">
+              <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-950 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
                     {lang === 'es'
                       ? 'Medidor de Blindaje de Drawdown Diario'
                       : 'Daily Drawdown Shield Meter'}
                   </span>
-                  <Badge variant="amber" className="text-[10px] font-mono">
+                  <Badge variant="amber" className="shrink-0 text-[10px] font-mono">
                     AUTO-LOCK
                   </Badge>
                 </div>
 
                 {/* Barra visual comparativa */}
                 <div className="space-y-2">
-                  <div className="flex justify-between text-[11px] font-mono">
+                  <div className="flex flex-wrap justify-between gap-1 text-[10px] sm:text-[11px] font-mono">
                     <span className="text-emerald-400">
                       {lang === 'es' ? 'Corte Seguro del Bot (75%)' : 'Bot Safe Cutoff (75%)'}
                     </span>
@@ -430,15 +430,15 @@ export const LandingPropFirms: React.FC = () => {
                       {lang === 'es' ? 'Límite de Quiebra (100%)' : 'Account Breach Limit (100%)'}
                     </span>
                   </div>
-                  <div className="h-4 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex p-0.5">
-                    <div className="h-full w-3/4 rounded-l-full bg-gradient-to-r from-emerald-500 via-amber-400 to-amber-500 flex items-center justify-end pr-2">
-                      <span className="text-[9px] font-black text-slate-950 uppercase">
+                  <div className="h-5 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex p-0.5">
+                    <div className="h-full w-[72%] sm:w-3/4 rounded-l-full bg-gradient-to-r from-emerald-500 via-amber-400 to-amber-500 flex items-center justify-end pr-2">
+                      <span className="whitespace-nowrap text-[9px] font-black text-slate-950 uppercase">
                         STOP BOT
                       </span>
                     </div>
-                    <div className="h-full w-1/4 rounded-r-full bg-rose-500/25 border-l-2 border-amber-300 flex items-center justify-center">
-                      <span className="text-[9px] font-bold text-rose-300">
-                        ZONA SALVADA
+                    <div className="h-full w-[28%] sm:w-1/4 rounded-r-full bg-rose-500/25 border-l-2 border-amber-300 flex items-center justify-center px-1 overflow-hidden">
+                      <span className="truncate whitespace-nowrap text-[8px] sm:text-[9px] font-bold text-rose-300">
+                        {lang === 'es' ? 'SALVADA' : 'SAVED'}
                       </span>
                     </div>
                   </div>
@@ -483,7 +483,7 @@ export const LandingPropFirms: React.FC = () => {
         {/* 3 Tarjetas de Pilares con Mini-Widgets Visuales Llamativos */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 mb-12">
           {/* Card 1: Escudo Diario */}
-          <Card className="group relative p-7 border-2 border-emerald-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-5 sm:p-7 border-2 border-emerald-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 overflow-hidden flex flex-col justify-between space-y-5">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-emerald-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500" />
 
@@ -516,7 +516,7 @@ export const LandingPropFirms: React.FC = () => {
 
               {/* Mini-Widget Visual dentro de la Card */}
               <div className="rounded-xl border border-emerald-500/25 bg-slate-950/90 p-3 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
                   <span className="text-slate-400">ESTADO DE PROTECCIÓN:</span>
                   <span className="text-emerald-400 font-bold">● CORTAFUEGOS ACTIVO</span>
                 </div>
@@ -541,7 +541,7 @@ export const LandingPropFirms: React.FC = () => {
           </Card>
 
           {/* Card 2: Liquidación Fin de Sesión */}
-          <Card className="group relative p-7 border-2 border-amber-500/35 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-5 sm:p-7 border-2 border-amber-500/35 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 overflow-hidden flex flex-col justify-between space-y-5">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-amber-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
 
@@ -574,7 +574,7 @@ export const LandingPropFirms: React.FC = () => {
 
               {/* Mini-Widget Visual de Reloj de Cierre */}
               <div className="rounded-xl border border-amber-500/25 bg-slate-950/90 p-3 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
                   <span className="text-slate-400">CRONÓMETRO DE SESIÓN:</span>
                   <span className="text-amber-400 font-bold">● 0 POSICIONES NOCTURNAS</span>
                 </div>
@@ -599,7 +599,7 @@ export const LandingPropFirms: React.FC = () => {
           </Card>
 
           {/* Card 3: Pausa en Noticias y Control Móvil */}
-          <Card className="group relative p-7 border-2 border-sky-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400 hover:shadow-2xl hover:shadow-sky-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-5 sm:p-7 border-2 border-sky-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400 hover:shadow-2xl hover:shadow-sky-500/15 overflow-hidden flex flex-col justify-between space-y-5">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-sky-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-500" />
 
@@ -632,7 +632,7 @@ export const LandingPropFirms: React.FC = () => {
 
               {/* Mini-Widget Visual de Control Móvil */}
               <div className="rounded-xl border border-sky-500/25 bg-slate-950/90 p-3 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
                   <span className="text-slate-400">SINCRONIZACIÓN NUBE:</span>
                   <span className="text-sky-400 font-bold flex items-center gap-1">
                     <Radio className="h-3 w-3 animate-pulse" /> CONECTADO
@@ -661,17 +661,17 @@ export const LandingPropFirms: React.FC = () => {
 
         {/* CTA Directo de la Sección + Nota Legal de Uso Nominativo */}
         <div className="flex flex-col items-center space-y-4">
-          <Link to="/catalog">
+          <Link to="/catalog" className="w-full sm:w-auto">
             <Button
               variant="primary"
               size="lg"
-              className="text-sm font-bold shadow-xl shadow-amber-500/25"
+              className="w-full sm:w-auto text-center text-xs sm:text-sm font-bold shadow-xl shadow-amber-500/25"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 shrink-0" />
               {lang === 'es'
                 ? 'Elegir mi Bot para Fondeo o Cuenta Real'
                 : 'Choose My Bot for Funded or Live Account'}
-              <ArrowRight className="h-4 w-4 ml-1" />
+              <ArrowRight className="h-4 w-4 shrink-0 ml-1" />
             </Button>
           </Link>
 

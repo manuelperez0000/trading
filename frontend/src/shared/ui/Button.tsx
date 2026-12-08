@@ -63,7 +63,7 @@ export const Button: React.FC<ButtonProps> = ({
       {tooltipText && (
         <span
           role="tooltip"
-          className="pointer-events-none invisible opacity-0 group-hover/btn:visible group-hover/btn:opacity-100 transition-all duration-150 absolute bottom-full right-0 mb-1.5 z-50 max-w-xs whitespace-normal text-left rounded-lg border border-amber-500/40 bg-slate-950/95 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-slate-100 shadow-xl backdrop-blur-xs"
+          className="pointer-events-none hidden sm:block invisible opacity-0 group-hover/btn:visible group-hover/btn:opacity-100 transition-all duration-150 absolute bottom-full right-0 mb-1.5 z-50 max-w-xs whitespace-normal text-left rounded-lg border border-amber-500/40 bg-slate-950/95 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-slate-100 shadow-xl backdrop-blur-xs"
         >
           {tooltipText}
         </span>

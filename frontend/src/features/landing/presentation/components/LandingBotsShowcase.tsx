@@ -193,7 +193,7 @@ export const LandingBotsShowcase: React.FC = () => {
             return (
               <Card
                 key={bot.id}
-                className={`group relative p-7 flex flex-col justify-between space-y-6 transition-all duration-300 hover:-translate-y-2 ${theme.cardBackground} overflow-hidden ${theme.border}`}
+                className={`group relative p-5 sm:p-7 flex flex-col justify-between space-y-6 transition-all duration-300 hover:-translate-y-2 ${theme.cardBackground} overflow-hidden ${theme.border}`}
               >
                 {/* Resplandor interno y barra superior metálica */}
                 <div
@@ -204,17 +204,19 @@ export const LandingBotsShowcase: React.FC = () => {
                 />
 
                 <div
-                  className={`absolute top-1.5 right-0 ${theme.ribbonStyle} font-black text-[10px] tracking-wider uppercase px-3.5 py-1 rounded-bl-xl shadow-lg flex items-center gap-1`}
+                  className={`absolute top-1.5 right-0 max-w-[92%] truncate ${theme.ribbonStyle} font-black text-[10px] tracking-wider uppercase px-3 sm:px-3.5 py-1 rounded-bl-xl shadow-lg flex items-center gap-1`}
                 >
-                  {theme.isTopEfficiency && <Flame className="h-3 w-3 fill-black" />}
-                  {lang === 'es' ? theme.efficiencyLabelEs : theme.efficiencyLabelEn}
+                  {theme.isTopEfficiency && <Flame className="h-3 w-3 shrink-0 fill-black" />}
+                  <span className="truncate">
+                    {lang === 'es' ? theme.efficiencyLabelEs : theme.efficiencyLabelEn}
+                  </span>
                 </div>
 
                 <div className="space-y-4 relative z-10">
-                  <div className="flex items-start justify-between gap-2 pt-3">
-                    <div className="flex items-center gap-3.5">
+                  <div className="flex items-start justify-between gap-2 pt-5 sm:pt-4">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
                       <div
-                        className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl border shadow-lg group-hover:scale-105 transition-transform ${theme.imageFrame}`}
+                        className={`h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-2xl border shadow-lg group-hover:scale-105 transition-transform ${theme.imageFrame}`}
                       >
                         <img
                           src={bot.imageUrl || theme.imageSrc}
@@ -229,13 +231,13 @@ export const LandingBotsShowcase: React.FC = () => {
                           className="h-full w-full object-cover"
                         />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <h3
-                          className={`text-2xl font-black text-[#f8fafc] ${theme.nameHoverColor} transition-colors`}
+                          className={`text-xl sm:text-2xl font-black text-[#f8fafc] ${theme.nameHoverColor} transition-colors leading-tight`}
                         >
                           Bot {bot.name}
                         </h3>
-                        <div className={`text-[11px] font-mono ${theme.codeNameColor}`}>
+                        <div className={`truncate text-[11px] font-mono ${theme.codeNameColor}`}>
                           {bot.codeName}
                         </div>
                       </div>
@@ -267,9 +269,9 @@ export const LandingBotsShowcase: React.FC = () => {
                   <div
                     className={`rounded-2xl border ${theme.chartBorder} ${theme.chartBackground} p-4 space-y-3`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-[10px] font-mono text-[#94a3b8] uppercase flex items-center gap-1">
-                        <TrendingUp className={`h-3 w-3 ${theme.chartIconColor}`} />
+                        <TrendingUp className={`h-3 w-3 shrink-0 ${theme.chartIconColor}`} />
                         {lang === 'es' ? 'Curva Backtesting Histórico*' : 'Historical Backtest Curve*'}
                       </span>
                       <span className={`text-[10px] font-mono font-bold ${theme.instrumentColor}`}>
@@ -293,19 +295,19 @@ export const LandingBotsShowcase: React.FC = () => {
                     >
                       <div>
                         <div className="text-[10px] uppercase text-[#94a3b8]">Win Rate (BT)</div>
-                        <div className={`text-base font-black font-mono ${theme.metricColors[0]}`}>
+                        <div className={`text-sm sm:text-base font-black font-mono ${theme.metricColors[0]}`}>
                           {bot.winRatePercent}%
                         </div>
                       </div>
-                      <div className={`border-x ${theme.chartBorder}`}>
+                      <div className={`border-x ${theme.chartBorder} px-1`}>
                         <div className="text-[10px] uppercase text-[#94a3b8]">Profit Factor</div>
-                        <div className={`text-base font-black font-mono ${theme.metricColors[1]}`}>
+                        <div className={`text-sm sm:text-base font-black font-mono ${theme.metricColors[1]}`}>
                           {bot.profitFactor}
                         </div>
                       </div>
                       <div>
                         <div className="text-[10px] uppercase text-[#94a3b8]">Freno DD</div>
-                        <div className={`text-base font-black font-mono ${theme.metricColors[2]}`}>
+                        <div className={`text-sm sm:text-base font-black font-mono ${theme.metricColors[2]}`}>
                           {formatUsd(bot.maxDrawdownUsd)}
                         </div>
                       </div>

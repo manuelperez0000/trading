@@ -266,13 +266,13 @@ const PurchaseGateModal: React.FC<PurchaseGateModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/70 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/70 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-950/70">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 sm:px-6 py-4 bg-slate-950/70">
+          <div className="flex min-w-0 items-center gap-3">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                 isAuthenticated
                   ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
                   : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
@@ -638,16 +638,16 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/60 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/60 overflow-hidden">
         {/* Cabecera del Modal */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 px-6 py-4 bg-slate-950/50">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800/80 px-4 sm:px-6 py-4 bg-slate-950/50">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
               <Bot className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                 {t.catalog.createModalTitle}
               </h2>
               <p className="text-xs text-slate-400">
@@ -658,14 +658,14 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer transition-colors"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Formulario con Scroll */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6 space-y-6 flex-1">
           {/* Sección 1: Identificación y NinjaScript */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
@@ -1034,13 +1034,14 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
         </form>
 
         {/* Footer con Botones */}
-        <div className="sticky bottom-0 border-t border-slate-800 bg-slate-950 px-6 py-4 flex items-center justify-end gap-3">
-          <Button variant="secondary" size="md" onClick={onClose}>
+        <div className="sticky bottom-0 border-t border-slate-800 bg-slate-950 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+          <Button variant="secondary" size="md" className="w-full sm:w-auto justify-center" onClick={onClose}>
             Cancelar
           </Button>
           <Button
             variant="primary"
             size="md"
+            className="w-full sm:w-auto justify-center"
             disabled={isUploadingImage || !imageUrl.trim()}
             isLoading={createMutation.isPending || isUploadingImage}
             onClick={handleSubmit}
@@ -1050,7 +1051,7 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
                 : undefined
             }
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             Publicar Bot en el Catálogo
           </Button>
         </div>
@@ -1209,16 +1210,16 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/60 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/60 overflow-hidden">
         {/* Cabecera del Modal */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 px-6 py-4 bg-slate-950/50">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800/80 px-4 sm:px-6 py-4 bg-slate-950/50">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
               <Sliders className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm sm:text-base font-bold text-white flex items-center gap-2">
                 Editar Estrategia: {bot.name}
               </h2>
               <p className="text-xs text-slate-400">
@@ -1229,14 +1230,14 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer transition-colors"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6 space-y-6 flex-1">
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5" />
@@ -1547,17 +1548,18 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
         </form>
 
         {/* Footer */}
-        <div className="sticky bottom-0 border-t border-slate-800 bg-slate-950 px-6 py-4 flex items-center justify-end gap-3">
-          <Button variant="secondary" size="md" onClick={onClose}>
+        <div className="sticky bottom-0 border-t border-slate-800 bg-slate-950 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+          <Button variant="secondary" size="md" className="w-full sm:w-auto justify-center" onClick={onClose}>
             Cancelar
           </Button>
           <Button
             variant="primary"
             size="md"
+            className="w-full sm:w-auto justify-center"
             isLoading={updateMutation.isPending}
             onClick={handleSubmit}
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             Guardar Cambios
           </Button>
         </div>
@@ -1804,23 +1806,23 @@ export const BotsCatalogPage: React.FC = () => {
           {visibleBots.map((bot) => (
             <Card
               key={bot.id}
-              className="p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 transition-colors"
+              className="p-4 sm:p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 transition-colors"
             >
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 items-center gap-3">
                     <BotAvatar
                       imageUrl={bot.imageUrl}
                       name={bot.name}
                       sizeClass="h-12 w-12"
                       iconClass="h-6 w-6"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold text-white">{bot.name}</h2>
+                        <h2 className="text-base sm:text-lg font-bold text-white leading-snug">{bot.name}</h2>
                         {bot.deleted && <Badge variant="rose">Eliminado</Badge>}
                       </div>
-                      <div className="text-xs font-mono text-slate-400">
+                      <div className="truncate text-xs font-mono text-slate-400">
                         {bot.codeName} • {bot.version}
                       </div>
                       <div className="break-all font-mono text-[10px] text-slate-500">
@@ -1828,7 +1830,7 @@ export const BotsCatalogPage: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <Badge variant="emerald">{bot.primaryInstrument}</Badge>
+                  <Badge variant="emerald" className="shrink-0">{bot.primaryInstrument}</Badge>
                 </div>
 
                 <p className="text-sm text-slate-300 leading-relaxed">
@@ -1847,36 +1849,36 @@ export const BotsCatalogPage: React.FC = () => {
                 </div>
 
                 {/* Métricas Clave */}
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center sm:grid-cols-4">
-                  <div>
+                <div className="grid grid-cols-2 gap-y-2.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-center sm:grid-cols-4 sm:gap-y-0">
+                  <div className="px-1">
                     <div className="text-[11px] uppercase text-slate-400">
                       Win Rate
                     </div>
-                    <div className="mt-0.5 text-base font-bold font-mono text-emerald-400">
+                    <div className="mt-0.5 text-sm sm:text-base font-bold font-mono text-emerald-400">
                       {bot.winRatePercent}%
                     </div>
                   </div>
-                  <div className="border-x border-slate-800">
+                  <div className="border-l border-slate-800 px-1 sm:border-x">
                     <div className="text-[11px] uppercase text-slate-400">
                       Profit Factor
                     </div>
-                    <div className="mt-0.5 text-base font-bold font-mono text-sky-400">
+                    <div className="mt-0.5 text-sm sm:text-base font-bold font-mono text-sky-400">
                       {bot.profitFactor}
                     </div>
                   </div>
-                  <div>
+                  <div className="border-t border-slate-800 px-1 pt-2.5 sm:border-t-0 sm:pt-0">
                     <div className="text-[11px] uppercase text-slate-400">
                       Profit 1 año
                     </div>
-                    <div className="mt-0.5 text-base font-bold font-mono text-emerald-400 tabular-nums">
+                    <div className="mt-0.5 text-sm sm:text-base font-bold font-mono text-emerald-400 tabular-nums">
                       {formatUsd(bot.profit1Year)}
                     </div>
                   </div>
-                  <div>
+                  <div className="border-t border-l border-slate-800 px-1 pt-2.5 sm:border-t-0 sm:pt-0">
                     <div className="text-[11px] uppercase text-slate-400">
                       Max Drawdown
                     </div>
-                    <div className="mt-0.5 text-base font-bold font-mono text-rose-400 tabular-nums">
+                    <div className="mt-0.5 text-sm sm:text-base font-bold font-mono text-rose-400 tabular-nums">
                       {formatUsd(bot.maxDrawdownUsd)}
                     </div>
                   </div>
@@ -1912,7 +1914,7 @@ export const BotsCatalogPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {!bot.deleted && (
                     <Link to={`/catalog/${bot.id}`}>
                       <Button

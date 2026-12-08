@@ -555,21 +555,21 @@ export const MyLicensesPage: React.FC = () => {
             return (
             <Card
               key={plan.id}
-              className={`relative flex flex-col justify-between space-y-8 rounded-3xl border-slate-800 bg-slate-900/90 p-8 transition-all hover:scale-[1.01] ${
+              className={`relative overflow-hidden flex flex-col justify-between space-y-6 sm:space-y-8 rounded-3xl border-slate-800 bg-slate-900/90 p-5 sm:p-8 transition-all hover:scale-[1.01] ${
                 plan.isPopular
-                  ? 'relative overflow-hidden border-2 border-amber-500 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-500/30'
+                  ? 'border-2 border-amber-500 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-500/30'
                   : 'hover:border-slate-700'
               }`}
             >
               {badgeLabel && (
-                <div className="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md">
+                <div className="absolute right-0 top-0 max-w-[92%] truncate rounded-bl-2xl bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md">
                   {badgeLabel}
                 </div>
               )}
 
-              <div className="space-y-6 pt-2">
+              <div className={`space-y-6 ${badgeLabel ? 'pt-6 sm:pt-4' : 'pt-1'}`}>
                 <div>
-                  <h2 className="text-xl font-bold text-white">{plan.name}</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-white">{plan.name}</h2>
                   <p className="mt-1 text-xs text-slate-400">{plan.description}</p>
                   <p className={`mt-2 text-xs font-semibold ${plan.botAccessEnabled ? 'text-emerald-400' : 'text-slate-400'}`}>
                     {plan.botAccessEnabled
@@ -614,7 +614,7 @@ export const MyLicensesPage: React.FC = () => {
                 type="button"
                 variant={plan.isPopular ? 'primary' : 'secondary'}
                 size="lg"
-                className="w-full justify-center text-sm font-bold shadow-lg"
+                className="w-full justify-center text-center text-xs sm:text-sm font-bold shadow-lg"
                 onClick={() => {
                   setSelectedPlan(plan);
                   setSelectedPaymentMethod(null);
@@ -643,7 +643,7 @@ export const MyLicensesPage: React.FC = () => {
             aria-labelledby="membership-payment-title"
             className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-slate-800 bg-slate-950/70 px-6 py-5">
+            <header className="flex items-start justify-between gap-3 border-b border-slate-800 bg-slate-950/70 px-4 sm:px-6 py-4 sm:py-5">
               <div>
                 <h2
                   id="membership-payment-title"
@@ -670,7 +670,7 @@ export const MyLicensesPage: React.FC = () => {
               className="flex min-h-0 flex-1 flex-col"
               onSubmit={handleSubmitPayment}
             >
-              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {([
                   {

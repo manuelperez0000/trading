@@ -105,15 +105,17 @@ export const LandingFooter: React.FC = () => {
 
       <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10 space-y-16">
         {/* Banner Final de Conversión Claro y Directo */}
-        <div className="relative rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 sm:p-12 text-center shadow-2xl shadow-amber-500/10 max-w-5xl mx-auto overflow-hidden">
+        <div className="relative rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-12 text-center shadow-2xl shadow-amber-500/10 max-w-5xl mx-auto overflow-hidden">
           <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl" />
 
           <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
-            <Badge variant="amber" pulse>
-              <Sparkles className="h-3.5 w-3.5 mr-1" />
-              {lang === 'es'
-                ? 'Suscripción Inmediata • Para Estudiantes y Cualquier Trader'
-                : 'Instant Subscription • For Students & Any Trader'}
+            <Badge variant="amber" pulse className="max-w-full whitespace-normal text-center leading-snug rounded-2xl sm:rounded-full py-1">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 mr-1" />
+              <span>
+                {lang === 'es'
+                  ? 'Suscripción Inmediata • Para Estudiantes y Cualquier Trader'
+                  : 'Instant Subscription • For Students & Any Trader'}
+              </span>
             </Badge>
 
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -141,20 +143,20 @@ export const LandingFooter: React.FC = () => {
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link to="/catalog">
+              <Link to="/catalog" className="w-full sm:w-auto">
                 <Button
                   variant="primary"
                   size="lg"
-                  className="w-full sm:w-auto text-sm font-bold shadow-xl shadow-amber-500/30"
+                  className="w-full sm:w-auto text-xs sm:text-sm font-bold shadow-xl shadow-amber-500/30"
                 >
-                  <Bot className="h-4 w-4" />
+                  <Bot className="h-4 w-4 shrink-0" />
                   {lang === 'es' ? 'Ver Bots y Suscribirme Ahora' : 'Browse Bots & Subscribe Now'}
-                  <ArrowRight className="h-4 w-4 ml-1" />
+                  <ArrowRight className="h-4 w-4 shrink-0 ml-1" />
                 </Button>
               </Link>
 
-              <Link to="/auth/register">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto text-sm">
+              <Link to="/auth/register" className="w-full sm:w-auto">
+                <Button variant="secondary" size="lg" className="w-full sm:w-auto text-xs sm:text-sm">
                   {lang === 'es' ? 'Crear mi Cuenta en el Portal' : 'Create My Portal Account'}
                 </Button>
               </Link>

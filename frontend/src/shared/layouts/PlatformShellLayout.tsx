@@ -509,7 +509,7 @@ export const PlatformShellLayout: React.FC = () => {
             className="fixed inset-0 bg-black/70 backdrop-blur-xs"
             onClick={() => setIsMobileDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-72 bg-slate-900 border-r border-slate-800 h-full">
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 h-full">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -538,19 +538,19 @@ export const PlatformShellLayout: React.FC = () => {
           </div>
         )}
         <header className="shrink-0 z-30 border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setIsMobileDrawerOpen(true)}
-                className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 lg:hidden"
+                className="shrink-0 rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 lg:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
 
               <nav
                 aria-label="breadcrumb"
-                className="flex items-center gap-1.5 text-xs min-w-0"
+                className="flex min-w-0 items-center gap-1.5 text-xs"
               >
                 {location.pathname.startsWith('/catalog/') ? (
                   <Link
@@ -566,7 +566,7 @@ export const PlatformShellLayout: React.FC = () => {
                 )}
                 {activeCrumb.label && (
                   <>
-                    <ChevronRight className="hidden sm:inline h-3.5 w-3.5 text-slate-600" />
+                    <ChevronRight className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-slate-600" />
                     <span className="truncate font-semibold text-slate-100">
                       {activeCrumb.label}
                     </span>
@@ -575,7 +575,7 @@ export const PlatformShellLayout: React.FC = () => {
               </nav>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex shrink-0 items-center gap-2 text-xs">
               {/* Menú Desplegable del Usuario: Solo el icono con las iniciales */}
               <div ref={userMenuRef} className="relative">
                 <button
@@ -588,7 +588,7 @@ export const PlatformShellLayout: React.FC = () => {
                 </button>
 
                 {isUserMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-800 bg-slate-950/95 p-3 shadow-2xl backdrop-blur-md z-50 space-y-2.5 animate-fade-in">
+                  <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-800 bg-slate-950/95 p-3 shadow-2xl backdrop-blur-md z-50 space-y-2.5 animate-fade-in">
                     {/* Tarjeta con Rol Activo, Iniciales, Nombre y Correo */}
                     <div className="space-y-2 border-b border-slate-800/80 pb-2.5">
                       <div className="flex items-center justify-between rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px]">

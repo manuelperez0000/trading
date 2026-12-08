@@ -66,38 +66,38 @@ export const LandingNavbar: React.FC = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md shadow-lg shadow-black/20">
-        <div className="w-full px-4 sm:px-6 lg:px-8 flex h-18 items-center justify-between">
+        <div className="w-full px-3.5 sm:px-6 lg:px-8 flex h-18 items-center justify-between gap-2">
           {/* Logo & Marca Oficial TLA */}
-          <Link to="/" className="flex items-center gap-3 group cursor-pointer">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3 group cursor-pointer">
             <img
               src="/tla-logo.jpg"
               alt="Trading Life Academy"
-              className="h-10 w-10 shrink-0 rounded-xl object-cover border-2 border-amber-500/50 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform"
+              className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl object-cover border-2 border-amber-500/50 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform"
             />
-            <div className="flex flex-col">
-              <span className="text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors">
+            <div className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors">
                 Trading Life Academy
               </span>
-              <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
+              <span className="truncate text-[9px] sm:text-[10px] font-bold tracking-wider sm:tracking-widest text-amber-400 uppercase mt-0.5">
                 Learn • Trade • Grow
               </span>
             </div>
           </Link>
 
           {/* Enlaces de Navegación Centrales */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-6">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-xs font-semibold text-slate-300 hover:text-amber-400 transition-colors"
+                className="whitespace-nowrap text-xs font-semibold text-slate-300 hover:text-amber-400 transition-colors"
               >
                 {link.label}
               </a>
             ))}
             <Link
               to="/catalog"
-              className={`text-xs font-bold transition-colors ${location.pathname.startsWith('/catalog')
+              className={`whitespace-nowrap text-xs font-bold transition-colors ${location.pathname.startsWith('/catalog')
                   ? 'text-amber-400 underline underline-offset-4'
                   : 'text-emerald-400 hover:text-amber-300'
                 }`}
@@ -107,7 +107,7 @@ export const LandingNavbar: React.FC = () => {
           </nav>
 
           {/* Acciones según Estado de Autenticación */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             {isAuthenticated ? (
               <div ref={userMenuRef} className="relative">
                 <button
@@ -299,13 +299,13 @@ export const LandingNavbar: React.FC = () => {
           </div>
 
           {/* Botón Menú Móvil */}
-          <div className="flex items-center gap-2 md:hidden">
-            <LanguageSwitcherButton />
-            <ThemeToggleButton />
+          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            <LanguageSwitcherButton compact className="h-9 px-2.5" />
+            <ThemeToggleButton compact className="h-9 w-9 p-0" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition-colors"
               aria-label="Toggle Menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -315,7 +315,7 @@ export const LandingNavbar: React.FC = () => {
 
         {/* Drawer Móvil */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-slate-800 bg-slate-950 p-4 space-y-3 animate-fade-in">
+          <div className="lg:hidden border-b border-slate-800 bg-slate-950 p-4 space-y-3 animate-fade-in">
             <div className="flex flex-col space-y-2">
               {navLinks.map((link) => (
                 <a

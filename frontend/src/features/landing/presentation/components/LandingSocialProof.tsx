@@ -120,7 +120,7 @@ export const LandingSocialProof: React.FC = () => {
                   <div className="text-base font-bold text-emerald-400 mt-0.5">
                     {item.benefit}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400 mt-1">
                     <span>{lang === 'es' ? 'Bot recomendado:' : 'Recommended bot:'}</span>
                     <span className="font-mono text-amber-300">{item.botRecommended}</span>
                   </div>

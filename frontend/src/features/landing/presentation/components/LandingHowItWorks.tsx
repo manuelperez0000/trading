@@ -78,7 +78,7 @@ export const LandingHowItWorks: React.FC = () => {
           {steps.map((st, i) => (
             <Card
               key={i}
-              className="p-8 border-slate-800 bg-slate-900/90 relative overflow-hidden flex flex-col justify-between space-y-6 hover:border-amber-500/40 transition-all"
+              className="p-6 sm:p-8 border-slate-800 bg-slate-900/90 relative overflow-hidden flex flex-col justify-between space-y-6 hover:border-amber-500/40 transition-all"
             >
               <div className="absolute top-4 right-4 text-4xl font-black font-mono text-slate-800/80 select-none">
                 {st.num}
@@ -101,11 +101,11 @@ export const LandingHowItWorks: React.FC = () => {
         </div>
 
         <div className="mt-12 text-center">
-          <Link to="/catalog">
-            <Button variant="primary" size="lg" className="shadow-lg shadow-amber-500/20">
-              <Bot className="h-4 w-4" />
+          <Link to="/catalog" className="inline-block w-full sm:w-auto">
+            <Button variant="primary" size="lg" className="w-full sm:w-auto text-xs sm:text-sm shadow-lg shadow-amber-500/20">
+              <Bot className="h-4 w-4 shrink-0" />
               {lang === 'es' ? 'Elegir mi Bot y Suscribirme Ahora' : 'Choose My Bot & Subscribe Now'}
-              <ArrowRight className="h-4 w-4 ml-1" />
+              <ArrowRight className="h-4 w-4 shrink-0 ml-1" />
             </Button>
           </Link>
         </div>

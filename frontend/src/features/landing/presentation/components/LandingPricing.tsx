@@ -226,21 +226,21 @@ export const LandingPricing: React.FC = () => {
             return (
               <Card
                 key={plan.id}
-                className={`p-8 rounded-3xl flex flex-col justify-between space-y-8 transition-all hover:scale-[1.01] border-slate-800 bg-slate-900/90 ${
+                className={`relative overflow-hidden p-5 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 sm:space-y-8 transition-all hover:scale-[1.01] border-slate-800 bg-slate-900/90 ${
                   plan.isPopular
-                    ? 'border-2 border-amber-500 shadow-2xl shadow-amber-500/20 relative overflow-hidden ring-1 ring-amber-500/30'
+                    ? 'border-2 border-amber-500 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-500/30'
                     : 'hover:border-slate-700'
                 }`}
               >
                 {badgeLabel && (
-                  <div className="absolute top-0 right-0 bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-black text-[11px] tracking-wider uppercase px-4 py-1.5 rounded-bl-2xl shadow-md">
+                  <div className="absolute top-0 right-0 max-w-[92%] truncate bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-black text-[10px] sm:text-[11px] tracking-wider uppercase px-3.5 sm:px-4 py-1.5 rounded-bl-2xl shadow-md">
                     {badgeLabel}
                   </div>
                 )}
 
-                <div className="space-y-6 pt-2">
+                <div className={`space-y-6 ${badgeLabel ? 'pt-6 sm:pt-4' : 'pt-1'}`}>
                   <div>
-                    <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+                    <h3 className="text-lg sm:text-xl font-bold text-white">{plan.name}</h3>
                     <p className="text-xs text-slate-400 mt-1">{plan.description}</p>
                     <p className={`text-xs font-semibold mt-2 ${plan.botAccessEnabled ? 'text-emerald-400' : 'text-slate-400'}`}>
                       {plan.botAccessEnabled

@@ -49,8 +49,8 @@ export const LandingHero: React.FC = () => {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           {/* Columna Izquierda: Propuesta Comercial Clara + Blindaje Legal */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-300 shadow-sm shadow-amber-500/20">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
+            <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold leading-snug text-amber-300 shadow-sm shadow-amber-500/20">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
               <span>
                 {lang === 'es'
                   ? 'Bots de Trading por Suscripción • Para Estudiantes y Traders Independientes'
@@ -164,19 +164,19 @@ export const LandingHero: React.FC = () => {
           <div className="lg:col-span-5 relative">
             <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-amber-500/30 via-yellow-500/20 to-sky-500/20 blur-xl opacity-75" />
 
-            <Card className="relative p-6 border-2 border-amber-500/40 bg-slate-900/95 shadow-2xl space-y-5">
+            <Card className="relative p-4 sm:p-6 border-2 border-amber-500/40 bg-slate-900/95 shadow-2xl space-y-5">
               {/* Cabecera del Bot */}
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
+              <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800 pb-4">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
                     <Bot className="h-5 w-5" />
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                      Bot Pulsar V4 (Máxima Eficiencia)
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white flex flex-wrap items-center gap-1.5">
+                      <span>Bot Pulsar V4 (Máxima Eficiencia)</span>
                       <Badge variant="amber" className="text-[10px]">AUTO-TRADING</Badge>
                     </div>
-                    <div className="text-[11px] font-mono text-slate-400">
+                    <div className="mt-0.5 text-[11px] font-mono text-slate-400 leading-snug">
                       {lang === 'es'
                         ? 'Perfiles: Lucid Trading • MFFU • Tradeify • Cuenta Live'
                         : 'Profiles: Lucid Trading • MFFU • Tradeify • Live Account'}
@@ -184,19 +184,19 @@ export const LandingHero: React.FC = () => {
                   </div>
                 </div>
 
-                <Badge variant="emerald" pulse>
+                <Badge variant="emerald" pulse className="shrink-0">
                   <Radio className="h-3 w-3 mr-1" />
                   BOT ACTIVO
                 </Badge>
               </div>
 
               {/* Panel de Rendimiento de la Estrategia */}
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
-                <div className="flex items-center justify-between">
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
                     {lang === 'es' ? 'Desempeño Técnico en Sesión (Backtest)' : 'Session Technical Performance (Backtest)'}
                   </div>
-                  <Badge variant="emerald">{tradesExecuted} Trades</Badge>
+                  <Badge variant="emerald" className="shrink-0">{tradesExecuted} Trades</Badge>
                 </div>
                 <div className="mt-2 text-3xl sm:text-4xl font-black font-mono text-emerald-400 tabular-nums">
                   +{ticksCount} Ticks Netos
@@ -243,7 +243,7 @@ export const LandingHero: React.FC = () => {
                 </Button>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-500 pt-1">
                 <span>Licencia SaaS Non-Custodial</span>
                 <span className="text-amber-400/90">
                   {lang === 'es' ? '*Datos de backtesting histórico' : '*Historical backtest data'}

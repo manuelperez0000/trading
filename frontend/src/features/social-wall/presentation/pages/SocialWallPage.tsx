@@ -224,8 +224,8 @@ export const SocialWallPage: React.FC = () => {
               className="hidden"
             />
           </div>
-          <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-4">
-            <span className="text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+            <span className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
               {isAuthenticated ? (
                 'Comparte texto, una foto o ambos.'
               ) : (
@@ -248,7 +248,7 @@ export const SocialWallPage: React.FC = () => {
                 (!content.trim() && !imageFile) ||
                 createPostMutation.isPending
               }
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {createPostMutation.isPending ? 'Publicando…' : 'Publicar'}
               <Send className="h-4 w-4" />

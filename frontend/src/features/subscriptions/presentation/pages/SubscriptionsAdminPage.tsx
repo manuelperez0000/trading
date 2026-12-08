@@ -548,14 +548,16 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
         <button
           type="button"
           onClick={() => setActiveMainTab('SUBSCRIPTIONS')}
-          className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all cursor-pointer ${activeMainTab === 'SUBSCRIPTIONS'
+          className={`flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer ${activeMainTab === 'SUBSCRIPTIONS'
               ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-xs'
               : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
             }`}
         >
-          <KeyRound className="h-4 w-4 text-amber-400" />
-          <span>Suscripciones & Licencias de Clientes</span>
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300 font-mono">
+          <span className="flex min-w-0 items-center gap-2">
+            <KeyRound className="h-4 w-4 shrink-0 text-amber-400" />
+            <span className="truncate">Suscripciones & Licencias de Clientes</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300 font-mono">
             {subscriptions.length}
           </span>
         </button>
@@ -563,15 +565,17 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
         <button
           type="button"
           onClick={() => setActiveMainTab('USERS')}
-          className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all cursor-pointer ${activeMainTab === 'USERS'
+          className={`flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer ${activeMainTab === 'USERS'
               ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-xs'
               : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
             }`}
         >
-          <Users className="h-4 w-4 text-sky-400" />
-          <span>Directorio de Clientes Registrados</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <Users className="h-4 w-4 shrink-0 text-sky-400" />
+            <span className="truncate">Directorio de Clientes Registrados</span>
+          </span>
           {registeredUsers.length > 0 && (
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300 font-mono">
+            <span className="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300 font-mono">
               {registeredUsers.length}
             </span>
           )}

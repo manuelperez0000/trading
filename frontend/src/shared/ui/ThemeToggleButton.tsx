@@ -22,19 +22,20 @@ export const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({
       type="button"
       onClick={toggleTheme}
       title={isDark ? t.common.lightMode : t.common.darkMode}
+      aria-label={isDark ? t.common.lightMode : t.common.darkMode}
       className={cn(
-        'inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer',
+        'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer',
         className
       )}
     >
       {isDark ? (
         <>
-          <Sun className="h-3.5 w-3.5 text-amber-400" />
+          <Sun className="h-3.5 w-3.5 shrink-0 text-amber-400" />
           {!compact && <span>{t.common.lightMode}</span>}
         </>
       ) : (
         <>
-          <Moon className="h-3.5 w-3.5 text-sky-400" />
+          <Moon className="h-3.5 w-3.5 shrink-0 text-sky-400" />
           {!compact && <span>{t.common.darkMode}</span>}
         </>
       )}
