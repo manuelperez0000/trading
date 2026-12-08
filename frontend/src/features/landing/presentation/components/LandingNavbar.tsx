@@ -56,19 +56,19 @@ export const LandingNavbar: React.FC = () => {
         : 'My Dashboard';
 
   const navLinks = [
-    { href: isLandingRoot ? '#bots' : '/#bots', label: lang === 'es' ? 'Bots Automatizados' : 'Automated Bots' },
-    { href: isLandingRoot ? '#prop-firms' : '/#prop-firms', label: lang === 'es' ? 'Fondeo y Cuentas Reales' : 'Funded & Live Accounts' },
+    { href: isLandingRoot ? '#bots' : '/#bots', label: lang === 'es' ? 'Bots' : 'Bots' },
+    { href: isLandingRoot ? '#prop-firms' : '/#prop-firms', label: lang === 'es' ? 'Fondeo y Live' : 'Funded & Live' },
     { href: isLandingRoot ? '#how-it-works' : '/#how-it-works', label: lang === 'es' ? 'Cómo Funciona' : 'How it Works' },
-    { href: isLandingRoot ? '#pricing' : '/#pricing', label: lang === 'es' ? 'Suscripciones' : 'Subscriptions' },
+    { href: isLandingRoot ? '#pricing' : '/#pricing', label: lang === 'es' ? 'Planes' : 'Plans' },
     { href: isLandingRoot ? '#faq' : '/#faq', label: 'FAQ' },
   ];
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md shadow-lg shadow-black/20">
-        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-2">
+        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-3">
           {/* Logo & Marca Oficial TLA */}
-          <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3 group cursor-pointer">
+          <Link to="/" className="flex min-w-0 lg:shrink-0 items-center gap-2.5 sm:gap-3 group cursor-pointer">
             <img
               src="/tla-logo.jpg"
               alt="Trading Life Academy"
@@ -95,15 +95,17 @@ export const LandingNavbar: React.FC = () => {
                 {link.label}
               </a>
             ))}
-            <Link
-              to="/catalog"
-              className={`whitespace-nowrap text-xs font-bold transition-colors ${location.pathname.startsWith('/catalog')
-                  ? 'text-amber-400 underline underline-offset-4'
-                  : 'text-emerald-400 hover:text-amber-300'
-                }`}
-            >
-              {lang === 'es' ? 'Catálogo de Bots' : 'Bots Catalog'}
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/catalog"
+                className={`whitespace-nowrap text-xs font-bold transition-colors ${location.pathname.startsWith('/catalog')
+                    ? 'text-amber-400 underline underline-offset-4'
+                    : 'text-emerald-400 hover:text-amber-300'
+                  }`}
+              >
+                {lang === 'es' ? 'Catálogo de Bots' : 'Bots Catalog'}
+              </Link>
+            )}
           </nav>
 
           {/* Acciones según Estado de Autenticación */}
@@ -274,12 +276,12 @@ export const LandingNavbar: React.FC = () => {
               </div>
             ) : (
               <>
-                <LanguageSwitcherButton />
-                <ThemeToggleButton />
+                <LanguageSwitcherButton compact className="h-9 px-2.5" />
+                <ThemeToggleButton compact className="h-9 w-9 p-0" />
 
                 <Link to="/auth/login">
-                  <Button variant="ghost" size="sm" className="text-xs">
-                    <LogIn className="h-3.5 w-3.5" />
+                  <Button variant="ghost" size="sm" className="h-9 whitespace-nowrap text-xs">
+                    <LogIn className="h-3.5 w-3.5 shrink-0" />
                     {lang === 'es' ? 'Iniciar Sesión' : 'Sign In'}
                   </Button>
                 </Link>
@@ -288,10 +290,10 @@ export const LandingNavbar: React.FC = () => {
                   <Button
                     variant="primary"
                     size="sm"
-                    className="text-xs shadow-md shadow-amber-500/20"
+                    className="h-9 whitespace-nowrap text-xs shadow-md shadow-amber-500/20"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {lang === 'es' ? 'Explorar Catálogo de Bots' : 'Explore Bots Catalog'}
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                    {lang === 'es' ? 'Catálogo de Bots' : 'Bots Catalog'}
                   </Button>
                 </Link>
               </>
