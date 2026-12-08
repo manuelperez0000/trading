@@ -179,14 +179,14 @@ export const LandingPropFirms: React.FC = () => {
     profiles.find((p) => p.id === selectedProfileId) ?? profiles[0];
 
   return (
-    <section id="prop-firms" className="py-24 relative overflow-hidden">
+    <section id="prop-firms" className="py-10 sm:py-12 relative overflow-hidden">
       {/* Efectos de Iluminación Ambiental de Fondo */}
       <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[960px] h-[460px] rounded-full bg-amber-500/12 blur-[150px]" />
       <div className="pointer-events-none absolute bottom-10 left-10 w-80 h-80 rounded-full bg-emerald-500/10 blur-[130px]" />
 
       <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Encabezado Principal de Alto Impacto */}
-        <div className="text-center max-w-4xl mx-auto space-y-5 mb-14">
+        <div className="text-center max-w-4xl mx-auto space-y-4 mb-8">
           <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/50 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold leading-snug text-amber-300 shadow-lg shadow-amber-500/15">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
             <span>
@@ -326,7 +326,7 @@ export const LandingPropFirms: React.FC = () => {
         </div>
 
         {/* Panel Central Interactivo: Consola de Blindaje del Perfil Seleccionado */}
-        <div className="relative mb-14">
+        <div className="relative mb-8">
           <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-r from-amber-500/25 via-emerald-500/15 to-sky-500/25 blur-lg opacity-80" />
 
           <Card className="relative rounded-3xl border-2 border-amber-500/40 bg-slate-900/95 p-6 sm:p-8 shadow-2xl">

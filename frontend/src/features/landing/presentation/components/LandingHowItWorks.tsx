@@ -43,9 +43,9 @@ export const LandingHowItWorks: React.FC = () => {
   ];
 
   return (
-    <section id="how-it-works" className="py-20 relative bg-slate-900/30 border-y border-slate-800/80">
+    <section id="how-it-works" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80">
       <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
           <Badge variant="emerald">
             {lang === 'es' ? 'Instalación Rápida Sin Código' : 'Fast Zero-Code Setup'}
           </Badge>

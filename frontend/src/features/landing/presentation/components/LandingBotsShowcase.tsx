@@ -126,11 +126,11 @@ export const LandingBotsShowcase: React.FC = () => {
   ];
 
   return (
-    <section id="bots" className="py-24 relative bg-slate-900/30 border-y border-slate-800/80 overflow-hidden">
+    <section id="bots" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80 overflow-hidden">
       <div className="pointer-events-none absolute top-10 right-1/4 w-96 h-96 rounded-full bg-amber-500/10 blur-[140px]" />
 
       <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div className="max-w-2xl space-y-3">
             <Badge variant="emerald">
               <Sparkles className="h-3.5 w-3.5 mr-1" />

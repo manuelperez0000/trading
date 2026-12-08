@@ -109,9 +109,20 @@
 }
 
 /* Scrollbar adaptable a tema oscuro y claro */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #475569 #0f172a;
+  }
+
+  html.light * {
+    scrollbar-color: #64748b #e2e8f0;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: var(--color-slate-950);
@@ -122,6 +133,17 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-slate-500);
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border: 1px solid #e2e8f0;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 .social-wall-spacing {

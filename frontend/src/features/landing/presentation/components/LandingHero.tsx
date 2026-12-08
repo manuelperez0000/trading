@@ -4,8 +4,6 @@ import {
   Activity,
   ArrowRight,
   Bot,
-  Cpu,
-  KeyRound,
   Play,
   Radio,
   ShieldCheck,
@@ -40,15 +38,15 @@ export const LandingHero: React.FC = () => {
   };
 
   return (
-    <section className="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-28">
+    <section className="relative overflow-hidden py-8 sm:py-10 lg:py-12">
       {/* Resplandor Ambiental de Oro Imperial */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[820px] rounded-full bg-amber-500/15 blur-[130px]" />
       <div className="pointer-events-none absolute top-20 right-10 h-72 w-72 rounded-full bg-emerald-500/10 blur-[110px]" />
 
       <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           {/* Columna Izquierda: Propuesta Comercial Clara + Blindaje Legal */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
             <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold leading-snug text-amber-300 shadow-sm shadow-amber-500/20">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
               <span>
@@ -141,22 +139,6 @@ export const LandingHero: React.FC = () => {
                   {lang === 'es' ? 'Explorar Catálogo de Bots' : 'Explore Bots Catalog'}
                 </Button>
               </Link>
-            </div>
-
-            {/* Badges de Confianza y Seguridad */}
-            <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-6 text-xs text-slate-400 font-medium">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>{lang === 'es' ? 'Hard-Stop de Drawdown Diario' : 'Daily Drawdown Hard-Stop'}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <KeyRound className="h-4 w-4 text-amber-400" />
-                <span>{lang === 'es' ? 'Activación Inmediata por Licencia' : 'Instant License Activation'}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Cpu className="h-4 w-4 text-sky-400" />
-                <span>{lang === 'es' ? 'Control de Pausa desde el Móvil' : 'Mobile Remote Pause Control'}</span>
-              </div>
             </div>
           </div>
 

@@ -53,9 +53,9 @@ export const LandingSocialProof: React.FC = () => {
   ];
 
   return (
-    <section id="social-proof" className="py-20 relative">
+    <section id="social-proof" className="py-10 sm:py-12 relative">
       <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div className="max-w-2xl space-y-3">
             <Badge variant="emerald">
               <ShieldCheck className="h-3.5 w-3.5 mr-1" />

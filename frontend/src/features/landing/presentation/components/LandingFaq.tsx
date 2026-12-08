@@ -62,9 +62,9 @@ export const LandingFaq: React.FC = () => {
   ];
 
   return (
-    <section id="faq" className="py-20 relative">
+    <section id="faq" className="py-10 sm:py-12 relative">
       <div className="w-full px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div className="text-center space-y-4 mb-14">
+        <div className="text-center space-y-3 mb-8">
           <Badge variant="slate">
             <HelpCircle className="h-3.5 w-3.5 mr-1 text-amber-400" />
             {lang === 'es' ? 'Preguntas Frecuentes' : 'Frequently Asked Questions'}

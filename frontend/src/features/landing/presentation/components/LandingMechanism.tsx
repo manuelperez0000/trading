@@ -46,9 +46,9 @@ export const LandingMechanism: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 relative">
+    <section className="py-10 sm:py-12 relative">
       <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
           <Badge variant="amber">
             {lang === 'es' ? 'Tecnología de Automatización' : 'Automation Technology'}
           </Badge>

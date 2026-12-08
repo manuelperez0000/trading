@@ -154,9 +154,9 @@ export const LandingPricing: React.FC = () => {
       : 'max-w-7xl mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-4';
 
   return (
-    <section id="pricing" className="py-20 relative bg-slate-900/30 border-y border-slate-800/80">
+    <section id="pricing" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80">
       <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
+        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
           <Badge variant="amber">
             {lang === 'es' ? 'Planes de Suscripción Abiertos a Todos' : 'Subscription Plans Open to Everyone'}
           </Badge>

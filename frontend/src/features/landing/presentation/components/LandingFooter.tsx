@@ -97,13 +97,13 @@ export const LandingFooter: React.FC = () => {
   };
 
   return (
-    <footer className="relative border-t border-slate-800 bg-slate-950 pt-16 pb-12 overflow-hidden">
+    <footer className="relative border-t border-slate-800 bg-slate-950 pt-10 pb-8 overflow-hidden">
       {renderLegalModal()}
 
       {/* Resplandor inferior */}
       <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-gradient-to-t from-amber-500/10 to-transparent blur-[140px]" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10 space-y-16">
+      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Banner Final de Conversión Claro y Directo */}
         <div className="relative rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-12 text-center shadow-2xl shadow-amber-500/10 max-w-5xl mx-auto overflow-hidden">
           <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl" />
