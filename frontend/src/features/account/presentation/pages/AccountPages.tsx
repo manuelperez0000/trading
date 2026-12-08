@@ -13,10 +13,12 @@ import {
   MapPin,
   RefreshCcw,
   ShieldCheck,
+  Sparkles,
   Upload,
   Users,
   X,
   Wallet,
+  Zap,
 } from 'lucide-react';
 import { container } from '@app/di/container';
 import { env } from '@core/config/env';
@@ -259,6 +261,13 @@ export const MyLicensesPage: React.FC = () => {
   const [isUploadingProof, setIsUploadingProof] = useState(false);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
   const availablePlans = plans.filter((plan) => plan.isActive);
+  const [selectedCycle, setSelectedCycle] = useState<string>('ALL');
+  const displayedPlans = availablePlans.filter(
+    (plan) => selectedCycle === 'ALL' || plan.billingCycle === selectedCycle
+  );
+  const availableCycles = Array.from(
+    new Set(availablePlans.map((plan) => plan.billingCycle))
+  );
   const isSpanish = lang === 'es';
   const canSubmitPayment =
     Boolean(selectedPaymentMethod) &&
@@ -277,6 +286,42 @@ export const MyLicensesPage: React.FC = () => {
     };
     return labels[cycle];
   };
+
+  const periodLabel = (plan: SubscriptionPlan) => {
+    if (plan.billingCycle === 'MONTHLY') return isSpanish ? '/ mes' : '/ mo';
+    if (plan.billingCycle === 'ANNUAL') return isSpanish ? '/ año' : '/ yr';
+    if (plan.billingCycle === 'QUARTERLY') return isSpanish ? '/ trimestre' : '/ quarter';
+    if (plan.billingCycle === 'SEMIANNUAL') return isSpanish ? '/ semestre' : '/ semiannual';
+    return `/ ${plan.durationDays} ${isSpanish ? 'días' : 'days'}`;
+  };
+  const getNotice = (plan: SubscriptionPlan) => {
+    if (plan.billingCycle === 'ANNUAL') {
+      const monthlyEquiv = Math.round(plan.priceUsd / 12);
+      return isSpanish
+        ? `Equivale a solo $${monthlyEquiv} USD/mes (¡Ahorras un 33%!)`
+        : `Equivalent to only $${monthlyEquiv} USD/mo (Save 33%!)`;
+    }
+    if (plan.billingCycle === 'QUARTERLY') {
+      const monthlyEquiv = Math.round(plan.priceUsd / 3);
+      return isSpanish
+        ? `Equivale a $${monthlyEquiv} USD/mes`
+        : `Equivalent to $${monthlyEquiv} USD/mo`;
+    }
+    if (plan.billingCycle === 'MONTHLY') {
+      return isSpanish
+        ? 'Facturación mensual recurrente • Cancela cuando quieras'
+        : 'Billed monthly • Cancel anytime';
+    }
+    return null;
+  };
+  const gridColsClass =
+    displayedPlans.length === 1
+      ? 'max-w-md mx-auto grid-cols-1'
+      : displayedPlans.length === 2
+        ? 'max-w-5xl mx-auto grid-cols-1 md:grid-cols-2'
+        : displayedPlans.length === 3
+          ? 'max-w-6xl mx-auto grid-cols-1 md:grid-cols-3'
+          : 'max-w-7xl mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-4';
 
   const closePaymentModal = () => {
     if (isUploadingProof || isSubmittingPayment) return;
@@ -437,16 +482,51 @@ export const MyLicensesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="text-center">
+        <Badge variant="amber">
+          {isSpanish ? 'Planes de Suscripción Abiertos a Todos' : 'Subscription Plans Open to Everyone'}
+        </Badge>
         <h1 className="text-2xl font-bold tracking-tight text-white">
           {isSpanish ? 'Membresías disponibles' : 'Available memberships'}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mx-auto mt-2 max-w-3xl text-sm text-slate-400">
           {isSpanish
-            ? 'Elige una membresía y selecciona tu método de pago.'
-            : 'Choose a membership and select your payment method.'}
+            ? 'Sin requisitos previos: tanto alumnos de Trading Life Academy como cualquier trader independiente pueden suscribirse hoy, instalar el bot en su propia cuenta y cancelar o cambiar de plan en cualquier momento.'
+            : 'No prior requirements: both Trading Life Academy students and any independent trader can subscribe today, install the bot on their own account, and cancel or switch plans anytime.'}
         </p>
       </div>
+
+      {availableCycles.length > 1 && (
+        <div className="flex justify-center">
+          <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+            <button
+              type="button"
+              onClick={() => setSelectedCycle('ALL')}
+              className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
+                selectedCycle === 'ALL'
+                  ? 'bg-amber-500 text-slate-950 shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {isSpanish ? 'Todos los Planes' : 'All Plans'}
+            </button>
+            {availableCycles.map((cycle) => (
+              <button
+                key={cycle}
+                type="button"
+                onClick={() => setSelectedCycle(cycle)}
+                className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
+                  selectedCycle === cycle
+                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {billingCycleLabel(cycle)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <Card className="p-8 text-center text-sm text-slate-400">
@@ -465,72 +545,76 @@ export const MyLicensesPage: React.FC = () => {
             : 'There are no memberships available right now.'}
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {availablePlans.map((plan) => (
+        <div className={`grid gap-8 ${gridColsClass}`}>
+          {displayedPlans.map((plan) => {
+            const badgeLabel =
+              plan.badgeText ||
+              (plan.isPopular ? (isSpanish ? '★ MÁS POPULAR' : '★ MOST POPULAR') : undefined);
+            const notice = getNotice(plan);
+
+            return (
             <Card
               key={plan.id}
-              className={`flex flex-col justify-between gap-6 p-6 ${
+              className={`relative flex flex-col justify-between space-y-8 rounded-3xl border-slate-800 bg-slate-900/90 p-8 transition-all hover:scale-[1.01] ${
                 plan.isPopular
-                  ? 'border-amber-500/50 shadow-lg shadow-amber-500/10'
-                  : 'border-slate-800'
+                  ? 'relative overflow-hidden border-2 border-amber-500 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-500/30'
+                  : 'hover:border-slate-700'
               }`}
             >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">{plan.name}</h2>
-                    <p className="mt-1 text-xs text-slate-400">{plan.description}</p>
+              {badgeLabel && (
+                <div className="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md">
+                  {badgeLabel}
+                </div>
+              )}
+
+              <div className="space-y-6 pt-2">
+                <div>
+                  <h2 className="text-xl font-bold text-white">{plan.name}</h2>
+                  <p className="mt-1 text-xs text-slate-400">{plan.description}</p>
+                  <p className={`mt-2 text-xs font-semibold ${plan.botAccessEnabled ? 'text-emerald-400' : 'text-slate-400'}`}>
+                    {plan.botAccessEnabled
+                      ? (isSpanish ? 'Incluye acceso a los bots' : 'Includes bot access')
+                      : (isSpanish ? 'No incluye acceso a los bots' : 'Does not include bot access')}
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-4xl font-black text-white sm:text-5xl">
+                      ${plan.priceUsd}
+                    </span>
+                    <span className="text-xs font-medium text-slate-400">
+                      USD {periodLabel(plan)}
+                    </span>
                   </div>
-                  {plan.isPopular && (
-                    <Badge variant="amber">
-                      {isSpanish ? 'Popular' : 'Popular'}
-                    </Badge>
+                  {notice && (
+                    <div className="mt-1 text-xs font-semibold text-emerald-400">
+                      {notice}
+                    </div>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  <div className="text-3xl font-extrabold text-white">
-                    {formatUsd(plan.priceUsd)}
+                <div className="space-y-3 border-t border-slate-800/80 pt-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-300">
+                    <Zap className="h-3.5 w-3.5 text-amber-400" />
+                    {isSpanish ? 'Tu suscripción incluye:' : 'Your subscription includes:'}
                   </div>
-                  <div className="mt-1 text-xs text-slate-400">
-                    {billingCycleLabel(plan.billingCycle)} · {plan.durationDays}{' '}
-                    {isSpanish ? 'días' : 'days'}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs">
-                  <CheckCircle2
-                    className={`h-4 w-4 ${
-                      plan.botAccessEnabled ? 'text-emerald-400' : 'text-slate-500'
-                    }`}
-                  />
-                  <span className="text-slate-300">
-                    {plan.botAccessEnabled
-                      ? isSpanish
-                        ? 'Incluye acceso a los bots'
-                        : 'Includes bot access'
-                      : isSpanish
-                        ? 'No incluye acceso a los bots'
-                        : 'Does not include bot access'}
-                  </span>
-                </div>
-
-                {plan.features.length > 0 && (
-                  <ul className="space-y-2 text-xs text-slate-300">
+                  <ul className="space-y-2.5 text-xs text-slate-300">
                     {plan.features.map((feature, index) => (
-                      <li key={`${plan.id}-feature-${index}`} className="flex gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <li key={`${plan.id}-feature-${index}`} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
-                )}
+                </div>
               </div>
 
               <Button
                 type="button"
-                variant="primary"
-                className="w-full justify-center"
+                variant={plan.isPopular ? 'primary' : 'secondary'}
+                size="lg"
+                className="w-full justify-center text-sm font-bold shadow-lg"
                 onClick={() => {
                   setSelectedPlan(plan);
                   setSelectedPaymentMethod(null);
@@ -539,10 +623,12 @@ export const MyLicensesPage: React.FC = () => {
                   setProofImageUrl('');
                 }}
               >
-                {isSpanish ? 'Adquirir membresía' : 'Get membership'}
+                <Sparkles className="h-4 w-4" />
+                {isSpanish ? `Suscribirme a ${plan.name}` : `Subscribe to ${plan.name}`}
               </Button>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 

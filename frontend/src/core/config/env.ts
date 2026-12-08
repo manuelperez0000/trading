@@ -6,10 +6,37 @@ export interface AppEnvironment {
   hmacSharedSecretPreview: string;
 }
 
+const configuredApiBaseUrl =
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  '';
+
+function resolveApiBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname.toLowerCase();
+    const isLocalBrowser =
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]';
+
+    if (!isLocalBrowser) {
+      if (
+        configuredApiBaseUrl &&
+        !configuredApiBaseUrl.includes('localhost')
+      ) {
+        return configuredApiBaseUrl.replace(/\/$/, '');
+      }
+      return 'https://www.tradinglifeacademy.com/api/v1';
+    }
+  }
+
+  return (
+    configuredApiBaseUrl ||
+    'http://localhost:3000/api/v1'
+  ).replace(/\/$/, '');
+}
+
 export const env: AppEnvironment = {
-  apiBaseUrl:
-    import.meta.env.VITE_API_BASE_URL ||
-    'http://localhost:3000/api/v1',
+  apiBaseUrl: resolveApiBaseUrl(),
   adminUserIds: String(import.meta.env.VITE_ADMIN_USER_IDS || '')
     .split(',')
     .map((id) => id.trim())

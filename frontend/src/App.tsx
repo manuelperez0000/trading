@@ -69,13 +69,16 @@ const AppRoutes: React.FC = () => {
         path="/auth/recover-password"
         element={<PasswordRecoveryPage />}
       />
+      <Route
+        path="/recover-password"
+        element={<PasswordRecoveryPage />}
+      />
       <Route path="/reset-password" element={<PasswordRecoveryPage />} />
 
       {/* Alias de rutas comunes para evitar 404 o puntos muertos */}
       <Route path="/login" element={<Navigate to="/auth/login" replace />} />
       <Route path="/register" element={<Navigate to="/auth/register" replace />} />
       <Route path="/recover" element={<Navigate to="/auth/recover-password" replace />} />
-      <Route path="/recover-password" element={<Navigate to="/auth/recover-password" replace />} />
       <Route path="/admin" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/admin/dashboard" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/client" element={<Navigate to="/dashboard" replace />} />
@@ -90,7 +93,6 @@ const AppRoutes: React.FC = () => {
       <Route path="/admin/planes" element={<Navigate to="/admin/plans" replace />} />
       <Route path="/admin/planes-membresia" element={<Navigate to="/admin/plans" replace />} />
       <Route path="/planes-membresia" element={<Navigate to="/admin/plans" replace />} />
-      <Route path="/memberships" element={<Navigate to="/admin/plans" replace />} />
       <Route path="/membresias" element={<Navigate to="/admin/plans" replace />} />
       <Route path="/admin/memberships" element={<Navigate to="/admin/plans" replace />} />
       <Route path="/admin/membresias" element={<Navigate to="/admin/plans" replace />} />
@@ -98,10 +100,10 @@ const AppRoutes: React.FC = () => {
       <Route path="/suscripciones" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/admin/suscripciones" element={<Navigate to="/admin/subscriptions" replace />} />
       <Route path="/bots" element={<Navigate to="/catalog" replace />} />
-      <Route path="/licenses" element={<Navigate to="/my-memberships" replace />} />
-      <Route path="/my-licenses" element={<Navigate to="/my-memberships" replace />} />
-      <Route path="/mis-licencias" element={<Navigate to="/my-memberships" replace />} />
-      <Route path="/mis-suscripciones" element={<Navigate to="/my-memberships" replace />} />
+      <Route path="/licenses" element={<Navigate to="/memberships" replace />} />
+      <Route path="/my-licenses" element={<Navigate to="/memberships" replace />} />
+      <Route path="/mis-licencias" element={<Navigate to="/memberships" replace />} />
+      <Route path="/mis-suscripciones" element={<Navigate to="/memberships" replace />} />
       <Route path="/mis-bots" element={<Navigate to="/my-bots" replace />} />
 
       {/* Plantilla Administrativa y Portal Trader con Menú Lateral Colapsable */}
@@ -147,8 +149,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/catalog" element={<BotsCatalogPage />} />
         <Route path="/catalog/:botId" element={<BotDetailPage />} />
         <Route path="/my-bots" element={<MyBotsPage />} />
-        <Route path="/my-subscriptions" element={<MyLicensesPage />} />
-        <Route path="/my-memberships" element={<MySubscriptionsPage />} />
+        <Route path="/memberships" element={<MyLicensesPage />} />
+        <Route path="/my-subscriptions" element={<MySubscriptionsPage />} />
         <Route path="/billing" element={<BillingHistoryPage />} />
         <Route path="/profile" element={<UserProfilePage />} />
 

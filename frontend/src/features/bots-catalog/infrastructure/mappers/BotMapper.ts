@@ -25,6 +25,7 @@ export class BotMapper {
       return {
         id: dto.id,
         deleted: dto.deleted,
+        downloadUrl: dto.download_url,
         name: dto.nombre,
         codeName: dto.nombre.replace(/[^a-zA-Z0-9]/g, '') || 'TradingBot',
         version: r.version || 'v1.0.0 (NT8 64-bit)',
@@ -64,6 +65,7 @@ export class BotMapper {
     return {
       id: dto.id,
       deleted: dto.deleted,
+      downloadUrl: dto.download_url,
       name: dto.name,
       codeName: dto.code_name,
       version: dto.version,
@@ -93,6 +95,7 @@ export class BotMapper {
     return {
       id: entity.id,
       deleted: entity.deleted,
+      download_url: entity.downloadUrl,
       name: entity.name,
       code_name: entity.codeName,
       version: entity.version,

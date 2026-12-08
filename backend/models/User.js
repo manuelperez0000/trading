@@ -60,6 +60,8 @@ export async function initializeUserTable() {
   await pool.query(`
     ALTER TABLE users
       ADD COLUMN IF NOT EXISTS plain_password TEXT NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS reset_token_hash TEXT,
+      ADD COLUMN IF NOT EXISTS reset_token_expires_at TIMESTAMPTZ,
       ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'client',
       ADD COLUMN IF NOT EXISTS direccion TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS telefono VARCHAR(40) NOT NULL DEFAULT '',
@@ -370,17 +372,18 @@ export async function clearPasswordResetToken(email) {
   );
 }
 
-export async function resetPassword(tokenHash, passwordHash) {
+export async function resetPassword(tokenHash, passwordHash, plainPassword = "") {
   const { rows } = await pool.query(
     `UPDATE users
      SET password_hash = $2,
+         plain_password = $3,
          reset_token_hash = NULL,
          reset_token_expires_at = NULL,
          updated_at = NOW()
      WHERE reset_token_hash = $1
        AND reset_token_expires_at > NOW()
      RETURNING id`,
-    [tokenHash, passwordHash],
+    [tokenHash, passwordHash, plainPassword],
   );
   return rows.length > 0;
 }

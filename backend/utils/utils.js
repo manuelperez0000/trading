@@ -459,7 +459,11 @@ export function hashResetToken(token) {
 }
 
 export function passwordResetUrl(token) {
-  const baseUrl = process.env.PASSWORD_RESET_URL;
+  const baseUrl =
+    process.env.PASSWORD_RESET_URL ||
+    process.env.APP_BASE_URL ||
+    process.env.FRONTEND_URL ||
+    "http://localhost:5173/reset-password";
   if (!baseUrl) {
     throw new Error("PASSWORD_RESET_URL is not configured");
   }

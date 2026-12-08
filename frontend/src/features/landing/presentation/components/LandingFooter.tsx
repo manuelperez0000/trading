@@ -232,7 +232,7 @@ export const LandingFooter: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/my-memberships" className="hover:text-amber-400 transition-colors">
+                <Link to="/my-subscriptions" className="hover:text-amber-400 transition-colors">
                   {lang === 'es' ? 'Mis Licencias y Descargas' : 'My Licenses & Downloads'}
                 </Link>
               </li>

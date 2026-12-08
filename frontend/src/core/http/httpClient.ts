@@ -81,6 +81,60 @@ export class HttpClient {
       }
 
       return (await response.json()) as T;
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new HttpInfrastructureError(
+          0,
+          `No se pudo conectar con el servidor API (${this.baseUrl}). Verifica que el backend esté activo y que la URL sea correcta.`
+        );
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  public async getBlob(
+    path: string,
+    options: Omit<RequestOptions, 'body'> = {}
+  ): Promise<Blob> {
+    const controller = new AbortController();
+    const { timeoutMs = 8000, ...fetchOptions } = options;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const headers = new Headers(fetchOptions.headers);
+    headers.set('X-Client-Platform', 'TradingLifeAcademy-WebAdmin');
+
+    const token = this.getAuthToken();
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    try {
+      const response = await fetch(`${this.baseUrl}${path}`, {
+        ...fetchOptions,
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => '');
+        let parsedMessage = errorText;
+        try {
+          const jsonError = JSON.parse(errorText);
+          if (jsonError && typeof jsonError.message === 'string') {
+            parsedMessage = jsonError.message;
+          }
+        } catch {
+          // ignore
+        }
+        throw new HttpInfrastructureError(
+          response.status,
+          parsedMessage || `Error HTTP ${response.status}: ${response.statusText}`
+        );
+      }
+
+      return await response.blob();
     } finally {
       clearTimeout(timeoutId);
     }

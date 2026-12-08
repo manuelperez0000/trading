@@ -179,7 +179,7 @@ export const MySubscriptionsPage: React.FC = () => {
               )}
             </p>
           </div>
-          <Link to="/my-subscriptions">
+          <Link to="/memberships">
             <Button variant="primary">
               {text('Ver membresías disponibles', 'Browse memberships')}
             </Button>

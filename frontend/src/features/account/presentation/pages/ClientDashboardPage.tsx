@@ -19,6 +19,7 @@ import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
 import { toast } from '@shared/ui/toast/toastStore';
 import { useI18n } from '@core/i18n/useLanguageStore';
+import { useThemeStore } from '@core/theme/useThemeStore';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
 import {
   getEffectiveKycStatus,
@@ -35,6 +36,7 @@ import { useBotsQuery } from '@features/bots-catalog/application/hooks/useBots';
 export const ClientDashboardPage: React.FC = () => {
   const { lang } = useI18n();
   const { user } = useAuthStore();
+  const { theme } = useThemeStore();
   const { data: subscriptions = [] } = useSubscriptionsPolling();
   const { data: bots = [] } = useBotsQuery();
 
@@ -67,7 +69,7 @@ export const ClientDashboardPage: React.FC = () => {
           : 'Technical details, metrics and .cs download for NinjaTrader 8',
     },
     {
-      to: '/my-memberships',
+      to: '/my-subscriptions',
       icon: <KeyRound className="h-4 w-4 text-sky-400" />,
       iconBg: 'bg-sky-500/15',
       title: lang === 'es' ? 'Mis subscripciones' : 'My subscriptions',
@@ -147,7 +149,7 @@ export const ClientDashboardPage: React.FC = () => {
               {lang === 'es' ? 'Descargar Mis Bots' : 'Download My Bots'}
             </Button>
           </Link>
-          <Link to="/my-memberships">
+          <Link to="/my-subscriptions">
             <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
               <KeyRound className="h-3.5 w-3.5 text-amber-400" />
               {lang === 'es' ? 'Mis subscripciones' : 'My subscriptions'}
@@ -158,11 +160,21 @@ export const ClientDashboardPage: React.FC = () => {
 
       {/* Aviso informativo cuando el expediente KYC ya fue enviado y está EN_REVISION */}
       {kycStatus === 'EN_REVISION' && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-200">
+        <div
+          className={`flex flex-col justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs sm:flex-row sm:items-center ${
+            theme === 'light' ? 'text-orange-900' : 'text-amber-200'
+          }`}
+        >
           <div className="flex items-start gap-2.5">
-            <ShieldAlert className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+            <ShieldAlert
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                theme === 'light' ? 'text-orange-800' : 'text-amber-400'
+              }`}
+            />
             <div>
-              <strong className="text-amber-300">
+              <strong
+                className={theme === 'light' ? 'text-orange-900' : 'text-amber-300'}
+              >
                 Expediente KYC en Revisión por el Administrador:
               </strong>{' '}
               Ya recibimos tus datos de contacto y tus 3 documentos. Puedes explorar tu panel mientras un administrador verifica tu cuenta.
@@ -249,7 +261,7 @@ export const ClientDashboardPage: React.FC = () => {
                   <span>Hardware (HWID)</span>
                 </span>
                 <Link
-                  to="/my-memberships"
+                  to="/my-subscriptions"
                   className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 underline"
                 >
                   {lang === 'es' ? 'Gestionar' : 'Manage'}

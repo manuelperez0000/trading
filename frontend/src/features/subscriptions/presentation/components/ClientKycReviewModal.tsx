@@ -19,6 +19,7 @@ import { Button } from '@shared/ui/Button';
 import { httpClient } from '@core/http/httpClient';
 import { toast } from '@shared/ui/toast/toastStore';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
+import { useThemeStore } from '@core/theme/useThemeStore';
 import {
   getEffectiveKycReviewDetails,
   saveKycReviewLocally,
@@ -84,6 +85,7 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
   onReviewSaved,
 }) => {
   const { isAuthenticated, user: currentUser } = useAuthStore();
+  const { theme } = useThemeStore();
   const isStrictAdmin = isAuthenticated && currentUser.role === 'ADMIN';
   const [notes, setNotes] = useState('');
   const [rejectedItems, setRejectedItems] = useState<string[]>([]);
@@ -460,7 +462,9 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
                       onClick={() => toggleRejectedItem(doc.key)}
                       className={`w-full rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                         isFlagged
-                          ? 'border-rose-500 bg-rose-500/20 text-rose-200'
+                          ? `border-rose-500 bg-rose-500/20 ${
+                              theme === 'light' ? 'text-rose-900' : 'text-rose-200'
+                            }`
                           : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-500/50 hover:text-rose-300'
                       }`}
                     >
@@ -504,7 +508,9 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
                       onClick={() => toggleRejectedItem(item.key)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
                         active
-                          ? 'border-rose-500 bg-rose-500/20 text-rose-200 font-semibold'
+                          ? `border-rose-500 bg-rose-500/20 font-semibold ${
+                              theme === 'light' ? 'text-rose-900' : 'text-rose-200'
+                            }`
                           : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                       }`}
                     >
@@ -527,7 +533,7 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl)}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200 hover:bg-amber-500/20 transition-colors cursor-pointer text-left"
+                    className="cursor-pointer rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-left text-[11px] text-black transition-colors hover:bg-amber-500/20"
                   >
                     + {tpl.text}
                   </button>

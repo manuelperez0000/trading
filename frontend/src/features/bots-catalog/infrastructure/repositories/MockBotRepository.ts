@@ -29,6 +29,7 @@ export class MockBotRepository implements IBotRepository {
     const newBot: TradingBot = {
       id: newId,
       deleted: false,
+      downloadUrl: null,
       name: input.name,
       codeName: input.codeName,
       version: input.version || 'v1.0.0 (NT8 64-bit)',
@@ -74,6 +75,10 @@ export class MockBotRepository implements IBotRepository {
     };
     this.bots[index] = updated;
     return structuredClone(updated);
+  }
+
+  public async uploadBotCode(_id: string, _file: File): Promise<TradingBot> {
+    throw new Error('La subida de archivos no está disponible en el repositorio de demostración.');
   }
 
   public async deleteBot(id: string): Promise<boolean> {

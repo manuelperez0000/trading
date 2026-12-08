@@ -193,12 +193,12 @@ export const PlatformShellLayout: React.FC = () => {
           icon: <Download className="h-4 w-4 shrink-0 text-emerald-400" />,
         },
         {
-          to: '/my-subscriptions',
+          to: '/memberships',
           label: t.nav.myLicenses,
           icon: <KeyRound className="h-4 w-4 shrink-0 text-sky-400" />,
         },
         {
-          to: '/my-memberships',
+          to: '/my-subscriptions',
           label: lang === 'es' ? 'Mis subscripciones' : 'My subscriptions',
           icon: <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-400" />,
         },
@@ -444,8 +444,8 @@ export const PlatformShellLayout: React.FC = () => {
   const isClientExclusiveRoute =
     location.pathname === '/dashboard' ||
     location.pathname.startsWith('/my-bots') ||
+    location.pathname.startsWith('/memberships') ||
     location.pathname.startsWith('/my-subscriptions') ||
-    location.pathname.startsWith('/my-memberships') ||
     location.pathname.startsWith('/billing');
 
   if (isAuthenticated && isAdmin && isClientExclusiveRoute) {

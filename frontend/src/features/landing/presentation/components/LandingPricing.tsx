@@ -5,11 +5,13 @@ import { Badge } from '@shared/ui/Badge';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
 import { useI18n } from '@core/i18n/useLanguageStore';
+import { useAuthStore } from '@features/auth/application/useAuthStore';
 import { useSubscriptionPlansQuery } from '@features/subscriptions/application/hooks/useSubscriptionPlans';
 import type { SubscriptionPlan } from '@features/subscriptions/domain/entities/SubscriptionPlan';
 
 export const LandingPricing: React.FC = () => {
   const { lang } = useI18n();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { data: dynamicPlans = [] } = useSubscriptionPlansQuery();
   const [selectedCycle, setSelectedCycle] = useState<string>('ALL');
 
@@ -279,16 +281,18 @@ export const LandingPricing: React.FC = () => {
                   </div>
                 </div>
 
-                <Link to="/catalog">
-                  <Button
-                    variant={plan.isPopular ? 'primary' : 'secondary'}
-                    size="lg"
-                    className="w-full justify-center text-sm font-bold shadow-lg"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    {lang === 'es' ? `Suscribirme a ${plan.name}` : `Subscribe to ${plan.name}`}
-                  </Button>
-                </Link>
+                {isAuthenticated && (
+                  <Link to="/memberships">
+                    <Button
+                      variant={plan.isPopular ? 'primary' : 'secondary'}
+                      size="lg"
+                      className="w-full justify-center text-sm font-bold shadow-lg"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {lang === 'es' ? `Suscribirme a ${plan.name}` : `Subscribe to ${plan.name}`}
+                    </Button>
+                  </Link>
+                )}
               </Card>
             );
           })}

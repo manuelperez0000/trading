@@ -174,6 +174,25 @@ const imageUploadRequest = {
   },
 };
 
+const botCodeUploadRequest = {
+  required: true,
+  content: {
+    "multipart/form-data": {
+      schema: {
+        type: "object",
+        required: ["file"],
+        properties: {
+          file: {
+            type: "string",
+            format: "binary",
+            description: "Archivo de código NinjaScript con extensión .cs (máximo 5 MB).",
+          },
+        },
+      },
+    },
+  },
+};
+
 const openApiDocument = {
   openapi: "3.0.3",
   info: {
@@ -754,6 +773,80 @@ const openApiDocument = {
           ),
           "401": unauthorized,
           "403": forbidden,
+          "500": serverError,
+        },
+      },
+    },
+    "/bots/{id}/download": {
+      parameters: [idParameter],
+      get: {
+        tags: ["Bots"],
+        summary: "Descargar código del bot",
+        description:
+          "Requiere autenticación y una membresía activa con acceso al bot (los administradores también pueden descargarlo).",
+        operationId: "downloadBotCode",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": {
+            description: "Archivo NinjaScript del bot.",
+            content: {
+              "application/octet-stream": {
+                schema: { type: "string", format: "binary" },
+              },
+            },
+          },
+          "401": unauthorized,
+          "403": forbidden,
+          "404": response(
+            "El archivo del bot no está disponible.",
+            emptyBody,
+            errorExample(
+              404,
+              "El archivo de este bot no está disponible. Por favor, contacta con el administrador.",
+            ),
+          ),
+          "500": serverError,
+        },
+      },
+      post: {
+        tags: ["Bots"],
+        summary: "Subir o reemplazar código del bot",
+        description:
+          "Requiere token Bearer y permisos de administrador. Guarda archivos .cs de hasta 5 MB en el servidor y registra la URL en la tabla de bots.",
+        operationId: "uploadBotCode",
+        security: [{ bearerAuth: [] }],
+        requestBody: botCodeUploadRequest,
+        responses: {
+          "200": response(
+            "Código del bot guardado.",
+            botBody,
+            {
+              body: {
+                bot: {
+                  id: "1",
+                  nombre: "Bot de ejemplo",
+                  profit_factor: 2.5,
+                  win_rate: 72.5,
+                  profit_1_year: 4200,
+                  drawdown: 800,
+                  imagen: "https://example.com/bot.jpg",
+                  descripcion: "Descripción del bot.",
+                  bot_config: botConfigExample,
+                  download_url: "/bots/1/download",
+                  deleted: false,
+                  created_at: "2026-11-18T20:00:00.000Z",
+                  updated_at: "2026-11-18T20:00:00.000Z",
+                },
+              },
+              message: "Archivo de código del bot guardado correctamente.",
+              status: 200,
+            },
+          ),
+          "400": badRequest,
+          "401": unauthorized,
+          "403": forbidden,
+          "404": notFound,
+          "413": requestTooLarge,
           "500": serverError,
         },
       },
@@ -1527,6 +1620,7 @@ const openApiDocument = {
           imagen: { type: "string", maxLength: 2048 },
           descripcion: { type: "string" },
           bot_config: { $ref: "#/components/schemas/BotConfig" },
+          download_url: { type: "string", nullable: true },
           deleted: { type: "boolean" },
           created_at: { type: "string", format: "date-time" },
           updated_at: { type: "string", format: "date-time" },

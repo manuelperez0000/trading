@@ -18,9 +18,11 @@ import { Badge } from '@shared/ui/Badge';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
 import { useI18n } from '@core/i18n/useLanguageStore';
+import { useAuthStore } from '@features/auth/application/useAuthStore';
 
 export const LandingHero: React.FC = () => {
   const { lang } = useI18n();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // Simulador interactivo del bot en tiempo real
   const [ticksCount, setTicksCount] = useState(84);
@@ -115,17 +117,19 @@ export const LandingHero: React.FC = () => {
 
             {/* CTAs Principales */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
-              <a href="#pricing" className="w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full justify-center text-sm font-bold shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 transform hover:-translate-y-0.5 transition-all"
-                >
-                  <Zap className="h-4 w-4" />
-                  {lang === 'es' ? 'Ver Planes de Suscripción' : 'View Subscription Plans'}
-                  <ArrowRight className="h-4 w-4 ml-1" />
-                </Button>
-              </a>
+              {isAuthenticated && (
+                <Link to="/memberships" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full justify-center text-sm font-bold shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 transform hover:-translate-y-0.5 transition-all"
+                  >
+                    <Zap className="h-4 w-4" />
+                    {lang === 'es' ? 'Ver Planes de Suscripción' : 'View Subscription Plans'}
+                    <ArrowRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </Link>
+              )}
 
               <Link to="/catalog" className="w-full sm:w-auto">
                 <Button

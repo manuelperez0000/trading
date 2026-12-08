@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -17,12 +17,14 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  Upload,
   UserPlus,
   X,
 } from 'lucide-react';
 import { Badge } from '@shared/ui/Badge';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
+import { httpClient } from '@core/http/httpClient';
 import { StatCard } from '@shared/ui/StatCard';
 import { useI18n } from '@core/i18n/useLanguageStore';
 import { formatUsd } from '@shared/utils/formatters';
@@ -33,6 +35,7 @@ import {
   useCreateBotMutation,
   useDeleteBotMutation,
   useRestoreBotMutation,
+  useUploadBotCodeMutation,
   useUpdateBotMutation,
 } from '@features/bots-catalog/application/hooks/useBots';
 import type {
@@ -1306,6 +1309,66 @@ const DeleteBotModal: React.FC<DeleteBotModalProps> = ({
   );
 };
 
+const BotCodeUploadButton: React.FC<{ bot: TradingBot }> = ({ bot }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadMutation = useUploadBotCodeMutation();
+
+  const handleFileSelection = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.cs')) {
+      toast.danger('Formato no válido', 'Selecciona un archivo de código .cs.');
+      input.value = '';
+      return;
+    }
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+      toast.danger('Tamaño no válido', 'El archivo debe pesar menos de 5 MB.');
+      input.value = '';
+      return;
+    }
+
+    try {
+      await uploadMutation.mutateAsync({ id: bot.id, file });
+      toast.success('Código del bot guardado', `El archivo de ${bot.name} ya está disponible para descarga.`);
+    } catch (error) {
+      toast.danger(
+        'No se pudo subir el código',
+        error instanceof Error ? error.message : 'Inténtalo de nuevo.'
+      );
+    } finally {
+      input.value = '';
+    }
+  };
+
+  return (
+    <>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".cs,text/plain"
+        className="hidden"
+        onChange={handleFileSelection}
+      />
+      <Button
+        type="button"
+        variant="secondary"
+        size="xs"
+        isLoading={uploadMutation.isPending}
+        disabled={uploadMutation.isPending}
+        onClick={() => fileInputRef.current?.click()}
+        tooltip="Subir o reemplazar el archivo NinjaScript (.cs) de este bot"
+      >
+        <Upload className="h-3.5 w-3.5" />
+        {bot.downloadUrl ? 'Reemplazar Código' : 'Subir Código'}
+      </Button>
+    </>
+  );
+};
+
 export const BotsCatalogPage: React.FC = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -1557,6 +1620,7 @@ export const BotsCatalogPage: React.FC = () => {
                       </Button>
                     ) : (
                       <>
+                        <BotCodeUploadButton bot={bot} />
                         <Button
                           variant="secondary"
                           size="xs"
@@ -1831,7 +1895,7 @@ export const BotDetailPage: React.FC = () => {
               </span>
             </div>
             <Link
-              to="/my-subscriptions"
+              to="/memberships"
               className="font-semibold underline text-emerald-300"
             >
               Ver mi LicenseKey →
@@ -1954,7 +2018,7 @@ export const MyBotsPage: React.FC = () => {
     ? getSubscriptionPlanLabel(mySubscription).label
     : 'Sin Membresía Activa';
 
-  const handleDownloadStrategy = (botItem: TradingBot) => {
+  const handleDownloadStrategy = async (botItem: TradingBot) => {
     if (!hasActiveMembership) {
       toast.danger(
         'Descarga bloqueada',
@@ -1965,100 +2029,40 @@ export const MyBotsPage: React.FC = () => {
       return;
     }
 
-    const csContent = `// =====================================================================
-// Trading Life Academy - NinjaScript Strategy Export (Membresía All-Access)
-// Bot: ${botItem.name} (${botItem.codeName})
-// Instrumento: ${botItem.primaryInstrument}
-// Plan de Membresía: ${planLabel} (Acceso a todo el catálogo)
-// LicenseKey Única de Membresía: ${activeLicenseKey}
-// Computadora Única Autorizada (1-PC Machine ID Lock): ${activeMachineId}
-// Vencimiento de Suscripción: ${mySubscription?.expiresAt ?? 'N/A'}
-// Licenciatario: ${user.fullName} (${user.email})
-// =====================================================================
-
-#region Using declarations
-using System;
-using System.ComponentModel;
-using NinjaTrader.Cbi;
-using NinjaTrader.Gui;
-using NinjaTrader.NinjaScript;
-using NinjaTrader.NinjaScript.Strategies;
-#endregion
-
-namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
-{
-    public class ${botItem.codeName.replace(/[^a-zA-Z0-9]/g, '_')} : Strategy
-    {
-        [NinjaScriptProperty]
-        [Display(Name = "Membership License Key", GroupName = "TLA Security (1-PC Lock)", Order = 1)]
-        public string LicenseKey { get; set; } = "${activeLicenseKey}";
-
-        [NinjaScriptProperty]
-        [Display(Name = "Authorized Computer Machine ID (1 PC Only)", GroupName = "TLA Security (1-PC Lock)", Order = 2)]
-        public string AuthorizedMachineId { get; set; } = "${activeMachineId}";
-
-        [NinjaScriptProperty]
-        [Display(Name = "Subscription Expires At (UTC)", GroupName = "TLA Security (1-PC Lock)", Order = 3)]
-        public string ExpiresAtIso { get; set; } = "${mySubscription?.expiresAt ?? ''}";
-
-        protected override void OnStateChange()
-        {
-            if (State == State.SetDefaults)
-            {
-                Description = "Algoritmo ${botItem.name} desbloqueado por tu Membresía All-Access de Trading Life Academy (Bloqueado a 1 PC).";
-                Name = "${botItem.codeName}";
-                Calculate = Calculate.OnBarClose;
-                EntriesPerDirection = 1;
-                EntryHandling = EntryHandling.AllEntries;
-                IsExitOnSessionCloseStrategy = true;
-                ExitOnSessionCloseSeconds = 30;
-                IsFillLimitOnTouch = false;
-                MaximumBarsLookBack = MaximumBarsLookBack.TwoHundredFiftySix;
-                OrderFillResolution = OrderFillResolution.Standard;
-                Slippage = 1;
-                StartBehavior = StartBehavior.WaitUntilFlat;
-                TimeInForce = TimeInForce.Gtc;
-                TraceOrders = false;
-                RealtimeErrorHandling = RealtimeErrorHandling.StopCancelClose;
-                StopTargetHandling = StopTargetHandling.PerEntryExecution;
-                BarsRequiredToTrade = 20;
-            }
-            else if (State == State.DataLoaded)
-            {
-                // 1) Verificación de Computadora Única (1-PC Hardware Lock)
-                string currentPcId = NinjaTrader.Cbi.License.MachineId;
-                if (!string.IsNullOrEmpty(AuthorizedMachineId) && currentPcId != AuthorizedMachineId)
-                {
-                    Print("[TLA SECURITY] REVOKE_INVALID_HWID: Este bot solo puede ejecutarse en la computadora vinculada (" + AuthorizedMachineId + ").");
-                    CloseStrategy("TLA 1-PC Hardware Lock Violation");
-                }
-
-                // 2) Verificación de Vencimiento de Membresía (Desactiva todos los bots del usuario)
-                DateTime expiresUtc;
-                if (DateTime.TryParse(ExpiresAtIso, out expiresUtc) && DateTime.UtcNow > expiresUtc.ToUniversalTime())
-                {
-                    Print("[TLA SECURITY] REVOKE_EXPIRED: Tu suscripcion ha vencido. Todos los bots de tu cuenta han sido desactivados.");
-                    CloseStrategy("TLA Subscription Expired");
-                }
-            }
-        }
+    const unavailableMessage =
+      'El archivo de este bot no está disponible. Por favor, contacta con el administrador.';
+    if (!botItem.downloadUrl) {
+      toast.warning('Archivo no disponible', unavailableMessage);
+      return;
     }
-}
-`;
-    const blob = new Blob([csContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${botItem.codeName}.cs`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
 
-    toast.success(
-      'Archivo NinjaScript (.cs) generado',
-      `Descargando ${botItem.codeName}.cs vinculado exclusivamente a la PC ${activeMachineId}.`
-    );
+    try {
+      const blob = await httpClient.getBlob(botItem.downloadUrl, {
+        timeoutMs: 30_000,
+      });
+      if (blob.size === 0) {
+        toast.warning('Archivo no disponible', unavailableMessage);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${botItem.codeName}.cs`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(
+        'Descarga iniciada',
+        `Descargando el código de ${botItem.name}.`
+      );
+    } catch (error) {
+      toast.danger(
+        'No se pudo descargar el archivo',
+        error instanceof Error ? error.message : 'Inténtalo de nuevo.'
+      );
+    }
   };
 
   return (
@@ -2092,7 +2096,7 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => navigate('/my-subscriptions')}
+            onClick={() => navigate('/memberships')}
             className="text-xs"
           >
             Gestionar PC / Licencia ({activeLicenseKey})
@@ -2142,7 +2146,7 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
             <Button
               variant="primary"
               size="sm"
-              onClick={() => navigate('/my-subscriptions')}
+              onClick={() => navigate('/memberships')}
             >
               {isExpired ? 'Renovar Membresía' : 'Ver Membresías'}
             </Button>
@@ -2282,7 +2286,7 @@ namespace NinjaTrader.NinjaScript.Strategies.TradingLifeAcademy
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => navigate('/my-subscriptions')}
+                    onClick={() => navigate('/memberships')}
                     tooltip={
                       isExpired
                         ? 'Renovar membresía desde la página Membresías'

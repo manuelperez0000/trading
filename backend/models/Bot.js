@@ -3,7 +3,7 @@ import DEFAULT_BOT_CONFIG from "../utils/botConfig.js";
 
 const botFields = `
   id, nombre, profit_factor, win_rate, profit_1_year, drawdown,
-   imagen, descripcion, bot_config, deleted, created_at, updated_at
+   imagen, descripcion, bot_config, download_url, deleted, created_at, updated_at
 `;
 
 function toBot(bot) {
@@ -29,6 +29,7 @@ export async function initializeBotTable() {
       imagen TEXT NOT NULL,
       descripcion TEXT NOT NULL,
       bot_config JSONB NOT NULL DEFAULT '${JSON.stringify(DEFAULT_BOT_CONFIG)}'::jsonb,
+      download_url TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
@@ -41,6 +42,10 @@ export async function initializeBotTable() {
   await pool.query(`
     ALTER TABLE bots
     ADD COLUMN IF NOT EXISTS deleted BOOLEAN NOT NULL DEFAULT FALSE
+  `);
+  await pool.query(`
+    ALTER TABLE bots
+    ADD COLUMN IF NOT EXISTS download_url TEXT
   `);
   await pool.query(`
     ALTER TABLE bots
@@ -87,6 +92,18 @@ export async function findBotById(id) {
      FROM bots
      WHERE id = $1 AND deleted = FALSE`,
     [id],
+  );
+  return rows[0] ? toBot(rows[0]) : null;
+}
+
+export async function setBotDownloadUrl(id, downloadUrl) {
+  const { rows } = await pool.query(
+    `UPDATE bots
+     SET download_url = $2,
+         updated_at = NOW()
+     WHERE id = $1 AND deleted = FALSE
+     RETURNING ${botFields}`,
+    [id, downloadUrl],
   );
   return rows[0] ? toBot(rows[0]) : null;
 }

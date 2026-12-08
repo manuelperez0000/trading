@@ -32,6 +32,18 @@ export function useCreateBotMutation() {
   });
 }
 
+export function useUploadBotCodeMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (params: { id: string; file: File }) =>
+      container.botRepository.uploadBotCode(params.id, params.file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BOTS_QUERY_KEY });
+    },
+  });
+}
+
 export function useUpdateBotMutation() {
   const queryClient = useQueryClient();
 

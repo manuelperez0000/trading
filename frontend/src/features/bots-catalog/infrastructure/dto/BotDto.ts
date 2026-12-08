@@ -30,6 +30,7 @@ export const NinjaParameterDtoSchema = z.object({
 export const TradingBotDtoSchema = z.object({
   id: z.string(),
   deleted: z.boolean().default(false),
+  download_url: z.string().nullable().default(null),
   name: z.string(),
   code_name: z.string(),
   version: z.string(),
@@ -91,6 +92,7 @@ export type CreateTradingBotDto = z.infer<typeof CreateTradingBotDtoSchema>;
 export const BackendBotDtoSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   deleted: z.boolean().default(false),
+  download_url: z.string().nullable().optional().default(null),
   nombre: z.string(),
   profit_factor: z.coerce.number(),
   win_rate: z.coerce.number(),

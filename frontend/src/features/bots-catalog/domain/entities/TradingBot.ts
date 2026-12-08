@@ -10,6 +10,7 @@ export type TradingBotCategory =
 export interface TradingBot {
   id: string;
   deleted: boolean;
+  downloadUrl: string | null;
   name: string;
   codeName: string;
   version: string;
@@ -36,7 +37,7 @@ export interface TradingBot {
 
 export type CreateTradingBotInput = Omit<
   TradingBot,
-  'id' | 'deleted' | 'version' | 'propFirmReady' | 'ninjaParameters'
+  'id' | 'deleted' | 'downloadUrl' | 'version' | 'propFirmReady' | 'ninjaParameters'
 > & {
   version?: string;
   propFirmReady?: boolean;

@@ -399,6 +399,7 @@ router.post("/reset-password", async (req, res, next) => {
     const updated = await resetPassword(
       hashResetToken(token),
       await bcrypt.hash(password, BCRYPT_ROUNDS),
+      password,
     );
 
     if (!updated) {

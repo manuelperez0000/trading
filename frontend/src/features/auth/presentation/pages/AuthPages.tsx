@@ -407,6 +407,7 @@ export const PasswordRecoveryPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [token, setToken] = useState(urlToken);
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [serverNotice, setServerNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -423,7 +424,6 @@ export const PasswordRecoveryPage: React.FC = () => {
     try {
       const res = await container.recoverPasswordUseCase.execute(email);
       setServerNotice(res.message);
-      setStep('RESET_PASSWORD');
       toast.info('Solicitud procesada', res.message);
     } catch (err) {
       toast.danger(
@@ -437,6 +437,13 @@ export const PasswordRecoveryPage: React.FC = () => {
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (newPassword !== confirmPassword) {
+      toast.danger(
+        'Las contraseñas no coinciden',
+        'Escribe la misma contraseña en ambos campos.'
+      );
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await container.resetPasswordUseCase.execute({
@@ -492,6 +499,14 @@ export const PasswordRecoveryPage: React.FC = () => {
           <p className="text-xs text-slate-300 leading-relaxed">
             Ingresa tu correo electrónico registrado. Te enviaremos un enlace con un token temporal válido por 1 hora para actualizar tu clave.
           </p>
+          {serverNotice && (
+            <div
+              role="status"
+              className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300"
+            >
+              {serverNotice}
+            </div>
+          )}
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1">
               Correo Electrónico Registrado
@@ -535,22 +550,24 @@ export const PasswordRecoveryPage: React.FC = () => {
               {serverNotice}
             </div>
           )}
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Token de Recuperación (<code className="text-amber-300">token</code> recibido por correo)
-            </label>
-            <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-              <input
-                type="text"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                placeholder="Pega aquí el token del enlace de recuperación"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-xs font-mono text-emerald-300 focus:border-emerald-500 focus:outline-none"
-                required
-              />
+          {!urlToken && (
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Token de Recuperación (<code className="text-amber-300">token</code> recibido por correo)
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder="Pega aquí el token del enlace de recuperación"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-xs font-mono text-emerald-300 focus:border-emerald-500 focus:outline-none"
+                  required
+                />
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1">
               Nueva Contraseña (<code className="text-amber-300">password</code>, 8 a 72 bytes UTF-8)
@@ -562,6 +579,24 @@ export const PasswordRecoveryPage: React.FC = () => {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Nueva contraseña segura (mín. 8 caracteres)"
+                minLength={8}
+                maxLength={72}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">
+              Confirmar Nueva Contraseña
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repite la nueva contraseña"
                 minLength={8}
                 maxLength={72}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white focus:border-emerald-500 focus:outline-none"

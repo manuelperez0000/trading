@@ -48,6 +48,23 @@ export class HttpBotRepository implements IBotRepository {
     return BotMapper.toDomain(raw);
   }
 
+  public async uploadBotCode(id: string, file: File): Promise<TradingBot> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await httpClient.postFormData<any>(
+      `/bots/${encodeURIComponent(id)}/download`,
+      formData,
+      { timeoutMs: 30_000 }
+    );
+    const raw =
+      res && typeof res === 'object' && 'body' in res && (res as any).body?.bot
+        ? (res as any).body.bot
+        : res && typeof res === 'object' && 'bot' in res
+          ? (res as any).bot
+          : res;
+    return BotMapper.toDomain(raw);
+  }
+
   public async updateBot(id: string, input: Partial<CreateTradingBotInput>): Promise<TradingBot> {
     const payload = BotMapper.toUpdateBackendPayload(input);
     const res = await httpClient.put<any>(`/bots/${id}`, payload);
