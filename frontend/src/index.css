@@ -65,10 +65,7 @@
 /* -------------------------------------------------------------------------- */
 @layer components {
   .text-brand {
-    color: #fbbf24;
-  }
-  html.light .text-brand {
-    color: #b45309;
+    color: var(--color-amber-400);
   }
 
   .bg-brand {
@@ -76,7 +73,7 @@
     color: #0f172a;
   }
   html.light .bg-brand {
-    background-color: #b45309;
+    background-color: #d97706;
     color: #ffffff;
   }
 
@@ -88,11 +85,11 @@
     background-color: #fbbf24;
   }
   html.light .btn-brand {
-    background-color: #b45309;
+    background-color: #d97706;
     color: #ffffff;
   }
   html.light .btn-brand:hover:not(:disabled) {
-    background-color: #92400e;
+    background-color: #b45309;
   }
 }
 
