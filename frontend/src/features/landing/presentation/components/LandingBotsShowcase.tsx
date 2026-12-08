@@ -134,7 +134,7 @@ export const LandingBotsShowcase: React.FC = () => {
           <div className="max-w-2xl space-y-3">
             <Badge variant="emerald">
               <Sparkles className="h-3.5 w-3.5 mr-1" />
-              {lang === 'es' ? 'Catálogo de Bots por Suscripción' : 'Subscription Trading Bots Catalog'}
+              {lang === 'es' ? 'Catálogo de Bots' : 'Trading Bots Catalog'}
             </Badge>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
               {lang === 'es' ? (
@@ -345,43 +345,27 @@ export const LandingBotsShowcase: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Precio de Suscripción y Botones CTA (Ver Detalles Público + Comprar con Gate de Login) */}
-                <div className="relative z-10 border-t border-slate-800/90 pt-4 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[10px] uppercase font-bold text-[#94a3b8]">
-                      {lang === 'es' ? 'Suscripción Mensual' : 'Monthly Subscription'}
-                    </div>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-black text-[#f8fafc] font-mono">
-                        {formatUsd(bot.monthlyPriceUsd)}
-                      </span>
-                      <span className="text-xs text-[#94a3b8]">
-                        {lang === 'es' ? '/ mes' : '/ mo'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Link to={`/catalog/${bot.id}`}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className={`text-xs font-semibold ${theme.detailButtonStyle}`}
-                      >
-                        {lang === 'es' ? 'Ver Detalles' : 'View Details'}
-                      </Button>
-                    </Link>
-                    <Link to={`/catalog/${bot.id}?intent=buy`}>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className={`text-xs font-bold shadow-lg ${theme.buyButtonStyle}`}
-                      >
-                        {lang === 'es' ? 'Comprar' : 'Buy Now'}
-                        <ArrowUpRight className="h-3.5 w-3.5 ml-0.5" />
-                      </Button>
-                    </Link>
-                  </div>
+                {/* Botones CTA (Ver Detalles Público + Comprar con Gate de Login) */}
+                <div className="relative z-10 border-t border-slate-800/90 pt-4 grid grid-cols-2 gap-2">
+                  <Link to={`/catalog/${bot.id}`} className="w-full">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className={`w-full justify-center text-xs font-semibold ${theme.detailButtonStyle}`}
+                    >
+                      {lang === 'es' ? 'Ver Detalles' : 'View Details'}
+                    </Button>
+                  </Link>
+                  <Link to={`/catalog/${bot.id}?intent=buy`} className="w-full">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className={`w-full justify-center text-xs font-bold shadow-lg ${theme.buyButtonStyle}`}
+                    >
+                      {lang === 'es' ? 'Comprar' : 'Buy Now'}
+                      <ArrowUpRight className="h-3.5 w-3.5 ml-0.5" />
+                    </Button>
+                  </Link>
                 </div>
               </Card>
             );
