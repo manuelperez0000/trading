@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   ArrowRight,
+  ArrowUpRight,
   Bot,
+  Flame,
   Play,
-  Radio,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -17,25 +17,28 @@ import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
 import { useI18n } from '@core/i18n/useLanguageStore';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
+import { useBotsQuery } from '@features/bots-catalog/application/hooks/useBots';
+import { formatUsd } from '@shared/utils/formatters';
 
 export const LandingHero: React.FC = () => {
   const { lang } = useI18n();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { data: bots = [], isLoading: isLoadingBots } = useBotsQuery();
+  const [imageError, setImageError] = useState(false);
 
-  // Simulador interactivo del bot en tiempo real
-  const [ticksCount, setTicksCount] = useState(84);
-  const [tradesExecuted, setTradesExecuted] = useState(5);
-  const [isSimulating, setIsSimulating] = useState(false);
-
-  const handleSimulateTrade = () => {
-    setIsSimulating(true);
-    setTimeout(() => {
-      const addedTicks = Math.floor(10 + Math.random() * 14);
-      setTicksCount((prev) => prev + addedTicks);
-      setTradesExecuted((prev) => prev + 1);
-      setIsSimulating(false);
-    }, 350);
-  };
+  const topBot = useMemo(() => {
+    const activeBots = bots.filter((bot) => !bot.deleted);
+    if (activeBots.length === 0) return null;
+    return [...activeBots].sort((a, b) => {
+      if (b.winRatePercent !== a.winRatePercent) {
+        return b.winRatePercent - a.winRatePercent;
+      }
+      if (b.profitFactor !== a.profitFactor) {
+        return b.profitFactor - a.profitFactor;
+      }
+      return b.profit1Year - a.profit1Year;
+    })[0];
+  }, [bots]);
 
   return (
     <section className="relative overflow-hidden py-8 sm:py-10 lg:py-12">
@@ -142,95 +145,156 @@ export const LandingHero: React.FC = () => {
             </div>
           </div>
 
-          {/* Columna Derecha: Demostración Interactiva del Bot Operando */}
+          {/* Columna Derecha: Bot con Mayor Eficiencia del Catálogo */}
           <div className="lg:col-span-5 relative">
             <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-amber-500/30 via-yellow-500/20 to-sky-500/20 blur-xl opacity-75" />
 
             <Card className="relative p-4 sm:p-5 border-2 border-amber-500/40 bg-slate-900/95 shadow-2xl space-y-4">
-              {/* Cabecera del Bot */}
-              <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800 pb-4">
-                <div className="flex min-w-0 items-start gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
-                    <Bot className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white flex flex-wrap items-center gap-1.5">
-                      <span>Bot Pulsar V4 (Máxima Eficiencia)</span>
-                      <Badge variant="amber" className="text-[10px]">AUTO-TRADING</Badge>
-                    </div>
-                    <div className="mt-0.5 text-[11px] font-mono text-slate-400 leading-snug">
-                      {lang === 'es'
-                        ? 'Perfiles: Lucid Trading • MFFU • Tradeify • Cuenta Live'
-                        : 'Profiles: Lucid Trading • MFFU • Tradeify • Live Account'}
-                    </div>
-                  </div>
-                </div>
-
-                <Badge variant="emerald" pulse className="shrink-0">
-                  <Radio className="h-3 w-3 mr-1" />
-                  BOT ACTIVO
-                </Badge>
-              </div>
-
-              {/* Panel de Rendimiento de la Estrategia */}
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                    {lang === 'es' ? 'Desempeño Técnico en Sesión (Backtest)' : 'Session Technical Performance (Backtest)'}
-                  </div>
-                  <Badge variant="emerald" className="shrink-0">{tradesExecuted} Trades</Badge>
-                </div>
-                <div className="mt-2 text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
-                  +{ticksCount} Ticks Netos
-                </div>
-                <div className="mt-1 text-xs text-slate-300 flex items-center gap-2">
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>
+              {isLoadingBots ? (
+                <div className="py-12 text-center space-y-2">
+                  <div className="mx-auto h-10 w-10 animate-pulse rounded-xl bg-amber-500/20 border border-amber-500/30" />
+                  <p className="text-xs text-slate-400">
                     {lang === 'es'
-                      ? 'Trailing Stop y protección de pérdida diaria activos'
-                      : 'Trailing Stop and daily loss protection active'}
-                  </span>
+                      ? 'Cargando bot con mayor eficiencia...'
+                      : 'Loading top efficiency bot...'}
+                  </p>
                 </div>
-              </div>
+              ) : topBot ? (
+                <>
+                  {/* Cabecera del Bot Estrella */}
+                  <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800 pb-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {topBot.imageUrl && !imageError ? (
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 bg-slate-950 shadow-sm">
+                          <img
+                            src={topBot.imageUrl}
+                            alt={`Imagen de ${topBot.name}`}
+                            onError={() => setImageError(true)}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
+                          <Bot className="h-6 w-6" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-sm font-extrabold text-white">
+                            {topBot.name}
+                          </span>
+                          <Badge variant="amber" className="shrink-0 text-[10px]">
+                            <Flame className="h-3 w-3" />
+                            {lang === 'es' ? 'MAYOR EFICIENCIA' : 'TOP EFFICIENCY'}
+                          </Badge>
+                        </div>
+                        <div className="mt-0.5 truncate text-[11px] font-mono text-slate-400">
+                          {topBot.codeName} • {topBot.version}
+                        </div>
+                      </div>
+                    </div>
 
-              {/* Métricas Clave del Bot */}
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
-                  <div className="text-[10px] text-slate-400 uppercase">Win Rate (BT)</div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-emerald-300">74.8%</div>
-                </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
-                  <div className="text-[10px] text-slate-400 uppercase">Profit Factor</div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-sky-400">2.64</div>
-                </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
-                  <div className="text-[10px] text-slate-400 uppercase">Pausa Remota</div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-amber-400">&lt; 35 ms</div>
-                </div>
-              </div>
+                    <Badge variant="emerald" pulse className="shrink-0 font-mono">
+                      {topBot.primaryInstrument}
+                    </Badge>
+                  </div>
 
-              {/* Botón de Interacción Live para el Usuario */}
-              <div className="pt-1">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="w-full justify-center text-xs"
-                  isLoading={isSimulating}
-                  onClick={handleSimulateTrade}
-                >
-                  <Activity className="h-3.5 w-3.5 text-emerald-400" />
-                  {lang === 'es'
-                    ? 'Simular Ejecución Automática del Bot'
-                    : 'Simulate Automated Bot Execution'}
-                </Button>
-              </div>
+                  {topBot.shortDescription && (
+                    <p className="line-clamp-2 text-xs text-slate-300 leading-relaxed">
+                      {topBot.shortDescription}
+                    </p>
+                  )}
 
-              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-500 pt-1">
-                <span>Licencia SaaS Non-Custodial</span>
-                <span className="text-amber-400/90">
-                  {lang === 'es' ? '*Datos de backtesting histórico' : '*Historical backtest data'}
-                </span>
-              </div>
+                  {/* Panel de Rendimiento Real Auditado */}
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                        {lang === 'es'
+                          ? 'Profit Auditado 1 Año (Backtest)'
+                          : 'Audited 1-Year Profit (Backtest)'}
+                      </div>
+                      {topBot.avgDailyTrades && (
+                        <Badge variant="emerald" className="shrink-0 text-[10px]">
+                          {topBot.avgDailyTrades}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="mt-1.5 text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
+                      {formatUsd(topBot.profit1Year)}
+                    </div>
+                    <div className="mt-1 text-xs text-slate-300 flex items-center gap-1.5">
+                      <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>
+                        {lang === 'es'
+                          ? 'Perfiles listos para Lucid Trading, MFFU, Tradeify y Live'
+                          : 'Presets ready for Lucid Trading, MFFU, Tradeify & Live'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Métricas Clave Reales del Bot */}
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
+                      <div className="text-[10px] text-slate-400 uppercase">Win Rate</div>
+                      <div className="mt-0.5 text-sm font-bold font-mono text-emerald-300">
+                        {topBot.winRatePercent}%
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
+                      <div className="text-[10px] text-slate-400 uppercase">Profit Factor</div>
+                      <div className="mt-0.5 text-sm font-bold font-mono text-sky-400">
+                        {topBot.profitFactor}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
+                      <div className="text-[10px] text-slate-400 uppercase">Max DD</div>
+                      <div className="mt-0.5 text-sm font-bold font-mono text-rose-400 tabular-nums">
+                        {formatUsd(topBot.maxDrawdownUsd)}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA Directo a la Ficha del Bot */}
+                  <div className="pt-0.5">
+                    <Link to={`/catalog/${topBot.id}`} className="block w-full">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="w-full justify-center text-xs font-semibold"
+                      >
+                        {lang === 'es'
+                          ? `Ver Ficha Técnica de ${topBot.name}`
+                          : `View ${topBot.name} Details`}
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                      </Button>
+                    </Link>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-500 pt-0.5">
+                    <span>Licencia SaaS Non-Custodial</span>
+                    <span className="text-amber-400/90">
+                      {lang === 'es' ? '*Datos de backtesting histórico' : '*Historical backtest data'}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="py-10 text-center space-y-3">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
+                    <Bot className="h-6 w-6" />
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    {lang === 'es'
+                      ? 'Explora nuestro catálogo oficial de bots automatizados.'
+                      : 'Explore our official automated trading bots catalog.'}
+                  </p>
+                  <Link to="/catalog" className="inline-block">
+                    <Button variant="secondary" size="sm" className="text-xs">
+                      {lang === 'es' ? 'Ir al Catálogo' : 'Go to Catalog'}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </Card>
           </div>
         </div>
