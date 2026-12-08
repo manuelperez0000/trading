@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -39,6 +39,22 @@ export const LandingHero: React.FC = () => {
       return b.profit1Year - a.profit1Year;
     })[0];
   }, [bots]);
+
+  const topBotImageSrc = useMemo(() => {
+    if (!topBot) return '';
+    if (topBot.imageUrl && topBot.imageUrl.trim().length > 0) {
+      return topBot.imageUrl.trim();
+    }
+    const identity = `${topBot.name} ${topBot.codeName}`.toLowerCase();
+    if (identity.includes('pulsar')) return '/pulsar.jpg';
+    if (identity.includes('nova')) return '/nova.jpg';
+    if (identity.includes('proton')) return '/proton.jpg';
+    return '';
+  }, [topBot]);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [topBot?.id, topBotImageSrc]);
 
   return (
     <section className="relative overflow-hidden py-8 sm:py-10 lg:py-12">
@@ -83,7 +99,7 @@ export const LandingHero: React.FC = () => {
                 : 'Subscribe to our Order Flow algorithms and run your trading on autopilot. Features risk profiles calibrated for Lucid Trading, My Funded Futures (MFFU), and Tradeify evaluation rules, as well as personal Live Accounts without emotional mistakes. Open to academy students and any independent trader.'}
             </p>
 
-            {/* Destacado de Público Objetivo y Modelo Software Non-Custodial */}
+            {/* Bloque unificado 2x2: 2 ventajas + 2 CTAs perfectamente alineados */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto lg:mx-0 text-left">
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-slate-200 flex items-start gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
@@ -114,31 +130,31 @@ export const LandingHero: React.FC = () => {
                   </span>
                 </div>
               </div>
-            </div>
 
-            {/* CTAs Principales */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
               {isAuthenticated && (
-                <Link to="/memberships" className="w-full sm:w-auto">
+                <Link to="/memberships" className="w-full">
                   <Button
                     variant="primary"
                     size="lg"
                     className="w-full justify-center text-sm font-bold shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 transform hover:-translate-y-0.5 transition-all"
                   >
-                    <Zap className="h-4 w-4" />
+                    <Zap className="h-4 w-4 shrink-0" />
                     {lang === 'es' ? 'Ver Planes de Suscripción' : 'View Subscription Plans'}
-                    <ArrowRight className="h-4 w-4 ml-1" />
+                    <ArrowRight className="h-4 w-4 shrink-0 ml-1" />
                   </Button>
                 </Link>
               )}
 
-              <Link to="/catalog" className="w-full sm:w-auto">
+              <Link
+                to="/catalog"
+                className={isAuthenticated ? 'w-full' : 'w-full sm:col-span-2'}
+              >
                 <Button
                   variant="secondary"
                   size="lg"
                   className="w-full justify-center text-sm"
                 >
-                  <Play className="h-4 w-4 text-amber-400" />
+                  <Play className="h-4 w-4 shrink-0 text-amber-400" />
                   {lang === 'es' ? 'Explorar Catálogo de Bots' : 'Explore Bots Catalog'}
                 </Button>
               </Link>
@@ -164,17 +180,17 @@ export const LandingHero: React.FC = () => {
                   {/* Cabecera del Bot Estrella */}
                   <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800 pb-3.5">
                     <div className="flex min-w-0 items-center gap-3">
-                      {topBot.imageUrl && !imageError ? (
-                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 bg-slate-950 shadow-sm">
+                      {topBotImageSrc && !imageError ? (
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-amber-500/40 bg-slate-950 shadow-sm">
                           <img
-                            src={topBot.imageUrl}
+                            src={topBotImageSrc}
                             alt={`Imagen de ${topBot.name}`}
                             onError={() => setImageError(true)}
                             className="h-full w-full object-cover"
                           />
                         </div>
                       ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400">
                           <Bot className="h-6 w-6" />
                         </div>
                       )}
@@ -205,13 +221,13 @@ export const LandingHero: React.FC = () => {
                     </p>
                   )}
 
-                  {/* Panel de Rendimiento Real Auditado */}
+                  {/* Panel de Rendimiento Real Aproximado */}
                   <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
                         {lang === 'es'
-                          ? 'Profit Auditado 1 Año (Backtest)'
-                          : 'Audited 1-Year Profit (Backtest)'}
+                          ? 'Profit Aproximado 1 Año (Backtest)'
+                          : 'Estimated 1-Year Profit (Backtest)'}
                       </div>
                       {topBot.avgDailyTrades && (
                         <Badge variant="emerald" className="shrink-0 text-[10px]">
@@ -219,8 +235,13 @@ export const LandingHero: React.FC = () => {
                         </Badge>
                       )}
                     </div>
-                    <div className="mt-1.5 text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
-                      {formatUsd(topBot.profit1Year)}
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                      <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
+                        ~{formatUsd(topBot.profit1Year)}
+                      </span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-300/90">
+                        {lang === 'es' ? 'aprox.' : 'approx.'}
+                      </span>
                     </div>
                     <div className="mt-1 text-xs text-slate-300 flex items-center gap-1.5">
                       <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
@@ -273,7 +294,9 @@ export const LandingHero: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-500 pt-0.5">
                     <span>Licencia SaaS Non-Custodial</span>
                     <span className="text-amber-400/90">
-                      {lang === 'es' ? '*Datos de backtesting histórico' : '*Historical backtest data'}
+                      {lang === 'es'
+                        ? '*Valor aproximado según backtesting histórico'
+                        : '*Approximate value based on historical backtest'}
                     </span>
                   </div>
                 </>
