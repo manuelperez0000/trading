@@ -171,18 +171,8 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
 
     setIsSaving(true);
     try {
-      // Guardar localmente para persistencia inmediata
-      saveKycReviewLocally(
-        { id: client.id, email: client.email },
-        {
-          kycStatus: nextStatus,
-          kycNotes: finalNotes,
-          kycRejectedItems: finalRejected,
-          kycReviewedAt: new Date().toISOString(),
-        }
-      );
-
-      // Intentar sincronizar con el backend Express/PostgreSQL si está disponible
+      // Sincronizar con el backend Express/PostgreSQL
+      const isLocalDemoClient = ['101', '102', '103'].includes(String(client.id));
       try {
         await httpClient.patch(`/users/${client.id}/kyc-review`, {
           kycStatus: nextStatus,
@@ -195,9 +185,28 @@ export const ClientKycReviewModal: React.FC<ClientKycReviewModalProps> = ({
               ? 'observado'
               : 'en_revision',
         });
-      } catch {
-        // Fallback local ya aplicado
+      } catch (err) {
+        if (!isLocalDemoClient) {
+          toast.danger(
+            'Error al guardar la aprobación en el servidor',
+            err instanceof Error
+              ? err.message
+              : 'No se pudo actualizar el estado KYC en el backend. Revisa tu sesión e intenta de nuevo.'
+          );
+          return;
+        }
       }
+
+      // Guardar localmente tras confirmar en backend (o en fallback para clientes demo)
+      saveKycReviewLocally(
+        { id: client.id, email: client.email },
+        {
+          kycStatus: nextStatus,
+          kycNotes: finalNotes,
+          kycRejectedItems: finalRejected,
+          kycReviewedAt: new Date().toISOString(),
+        }
+      );
 
       onReviewSaved(client.id, {
         kycStatus: nextStatus,

@@ -5,6 +5,7 @@ import {
   resolveUserCredentials,
   saveProfileOverrides,
   saveUserCredentialLocally,
+  syncKycReviewFromBackend,
   type LoginCredentials,
   type RegisterInput,
   type User,
@@ -107,6 +108,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (credentials) => {
     try {
       const session = await container.loginUseCase.execute(credentials);
+      syncKycReviewFromBackend(session.user);
       const mergedUser = mergeUserWithSavedOverrides({
         ...session.user,
         plainPassword: credentials.password,
@@ -297,6 +299,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const currentLocalUser = get().user;
       const remoteUser = await container.getCurrentUserUseCase.execute();
       if (remoteUser) {
+        syncKycReviewFromBackend(remoteUser);
         const mergedUser = mergeUserWithSavedOverrides({
           ...remoteUser,
           role:

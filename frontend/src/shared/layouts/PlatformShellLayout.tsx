@@ -27,7 +27,10 @@ import {
 import { useI18n } from '@core/i18n/useLanguageStore';
 import { useThemeStore } from '@core/theme/useThemeStore';
 import { useAuthStore } from '@features/auth/application/useAuthStore';
-import { getEffectiveKycStatus } from '@features/auth/domain/entities/User';
+import {
+  getEffectiveKycStatus,
+  isUserProfileComplete,
+} from '@features/auth/domain/entities/User';
 import { LandingNavbar } from '@features/landing/presentation/components/LandingNavbar';
 import { LandingFooter } from '@features/landing/presentation/components/LandingFooter';
 import {
@@ -61,6 +64,7 @@ export const PlatformShellLayout: React.FC = () => {
     isAuthenticated,
     user,
     logout,
+    refreshCurrentUser,
     isSimulatingClient,
     returnToAdminFromSimulation,
   } = useAuthStore();
@@ -83,6 +87,30 @@ export const PlatformShellLayout: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || isSimulatingClient || user.role === 'ADMIN') return;
+
+    // Sincronizar el estado KYC real desde /users/me al cargar y al volver a la pestaña
+    void refreshCurrentUser();
+
+    const handleFocus = () => {
+      void refreshCurrentUser();
+    };
+    window.addEventListener('focus', handleFocus);
+
+    const kycPending = !isUserProfileComplete(user);
+    const intervalId = kycPending
+      ? window.setInterval(() => {
+          void refreshCurrentUser();
+        }, 15_000)
+      : null;
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
+  }, [isAuthenticated, isSimulatingClient, user.role, user.kycStatus, user.estado, refreshCurrentUser]);
 
   const { autoSimulateNinjaPolls } = usePollingControlStore();
 

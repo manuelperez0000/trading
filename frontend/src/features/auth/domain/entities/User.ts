@@ -223,10 +223,100 @@ export function saveProfileOverrides(
   }
 }
 
+export function normalizeKycStatus(
+  raw?: string | null
+): KycVerificationStatus | null {
+  if (!raw) return null;
+  const upper = String(raw).trim().toUpperCase();
+  if (upper === 'VERIFICADO' || upper === 'APROBADO') return 'VERIFICADO';
+  if (upper === 'OBSERVADO' || upper === 'RECHAZADO') return 'OBSERVADO';
+  if (upper === 'EN_REVISION') return 'EN_REVISION';
+  if (upper === 'INCOMPLETO') return 'INCOMPLETO';
+  return null;
+}
+
+/**
+ * Sincroniza la caché local de KYC con el estado autoritativo devuelto por el backend
+ * (ej. cuando el Admin aprueba u observa el KYC desde otro navegador/dispositivo).
+ */
+export function syncKycReviewFromBackend(
+  user: Pick<
+    User,
+    | 'id'
+    | 'email'
+    | 'kycStatus'
+    | 'estado'
+    | 'kycNotes'
+    | 'kycRejectedItems'
+    | 'kycReviewedAt'
+  >
+): void {
+  const backendStatus =
+    normalizeKycStatus(user.kycStatus) || normalizeKycStatus(user.estado);
+  if (!backendStatus) return;
+
+  const cleanEmail = (user.email || '').trim().toLowerCase();
+  saveKycReviewLocally(
+    { id: user.id, email: cleanEmail },
+    {
+      kycStatus: backendStatus,
+      kycNotes: user.kycNotes ?? '',
+      kycRejectedItems: Array.isArray(user.kycRejectedItems)
+        ? user.kycRejectedItems
+        : [],
+      kycReviewedAt: user.kycReviewedAt || new Date().toISOString(),
+    }
+  );
+
+  // Actualizar también cualquier override local previo para que no pise al backend
+  try {
+    const raw = localStorage.getItem(PROFILE_OVERRIDES_KEY);
+    if (!raw) return;
+    const map = JSON.parse(raw) as Record<string, Partial<User>>;
+    let changed = false;
+    const keys = [
+      user.id ? String(user.id) : '',
+      user.id ? `id:${user.id}` : '',
+      cleanEmail ? `email:${cleanEmail}` : '',
+      cleanEmail,
+    ].filter(Boolean);
+
+    for (const key of keys) {
+      if (map[key]) {
+        map[key] = {
+          ...map[key],
+          kycStatus: backendStatus,
+          kycNotes: user.kycNotes ?? '',
+          kycRejectedItems: Array.isArray(user.kycRejectedItems)
+            ? user.kycRejectedItems
+            : [],
+          kycReviewedAt: user.kycReviewedAt || map[key].kycReviewedAt,
+          estado:
+            backendStatus === 'VERIFICADO'
+              ? 'verificado'
+              : backendStatus === 'OBSERVADO'
+              ? 'observado'
+              : map[key].estado,
+        };
+        changed = true;
+      }
+    }
+    if (changed) {
+      localStorage.setItem(PROFILE_OVERRIDES_KEY, JSON.stringify(map));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function mergeUserWithSavedOverrides(user: User): User {
   const cleanEmail = (user.email || '').trim().toLowerCase();
   const overrides = getSavedProfileOverrides(user.id, cleanEmail);
   const savedKyc = getSavedKycReview(user.id, cleanEmail);
+  const backendStatus =
+    normalizeKycStatus(user.kycStatus) || normalizeKycStatus(user.estado);
+  const hasAuthoritativeBackendDecision =
+    backendStatus === 'VERIFICADO' || backendStatus === 'OBSERVADO';
 
   // Si el usuario (ej. carlo@gmail.com) ya envió su documentación a revisión, garantizar que sus 3 documentos y contacto aparezcan en Administración
   const isSubmittedForReview =
@@ -309,23 +399,28 @@ export function mergeUserWithSavedOverrides(user: User): User {
     urlContratoDisclaimer: effectiveContrato,
     urlComprobanteAceptacion:
       overrides.urlComprobanteAceptacion || user.urlComprobanteAceptacion || '',
-    kycStatus:
-      savedKyc?.kycStatus ||
-      overrides.kycStatus ||
-      (isSubmittedForReview ? 'EN_REVISION' : user.kycStatus),
-    kycNotes:
-      savedKyc?.kycNotes !== undefined
-        ? savedKyc.kycNotes
-        : overrides.kycNotes !== undefined
-        ? overrides.kycNotes
-        : user.kycNotes,
-    kycRejectedItems:
-      savedKyc?.kycRejectedItems ||
-      overrides.kycRejectedItems ||
-      user.kycRejectedItems ||
-      [],
-    kycReviewedAt:
-      savedKyc?.kycReviewedAt || overrides.kycReviewedAt || user.kycReviewedAt,
+    kycStatus: hasAuthoritativeBackendDecision
+      ? backendStatus
+      : savedKyc?.kycStatus ||
+        overrides.kycStatus ||
+        backendStatus ||
+        (isSubmittedForReview ? 'EN_REVISION' : user.kycStatus),
+    kycNotes: hasAuthoritativeBackendDecision
+      ? user.kycNotes ?? ''
+      : savedKyc?.kycNotes !== undefined
+      ? savedKyc.kycNotes
+      : overrides.kycNotes !== undefined
+      ? overrides.kycNotes
+      : user.kycNotes,
+    kycRejectedItems: hasAuthoritativeBackendDecision
+      ? user.kycRejectedItems || []
+      : savedKyc?.kycRejectedItems ||
+        overrides.kycRejectedItems ||
+        user.kycRejectedItems ||
+        [],
+    kycReviewedAt: hasAuthoritativeBackendDecision
+      ? user.kycReviewedAt || savedKyc?.kycReviewedAt || overrides.kycReviewedAt
+      : savedKyc?.kycReviewedAt || overrides.kycReviewedAt || user.kycReviewedAt,
   };
 }
 
@@ -398,22 +493,17 @@ export function getEffectiveKycStatus(
   if (!user) return 'INCOMPLETO';
   if (user.role === 'ADMIN') return 'VERIFICADO';
 
-  const savedReview = getSavedKycReview(user.id, user.email);
-  const rawStatus = (
-    savedReview?.kycStatus ||
-    user.kycStatus ||
-    user.estado ||
-    ''
-  )
-    .toString()
-    .trim()
-    .toUpperCase();
-
-  if (rawStatus === 'VERIFICADO' || rawStatus === 'APROBADO') {
-    return 'VERIFICADO';
+  // Priorizar siempre el estado autoritativo proveniente del servidor (VERIFICADO / OBSERVADO)
+  const userStatus =
+    normalizeKycStatus(user.kycStatus) || normalizeKycStatus(user.estado);
+  if (userStatus === 'VERIFICADO' || userStatus === 'OBSERVADO') {
+    return userStatus;
   }
-  if (rawStatus === 'OBSERVADO' || rawStatus === 'RECHAZADO') {
-    return 'OBSERVADO';
+
+  const savedReview = getSavedKycReview(user.id, user.email);
+  const savedStatus = normalizeKycStatus(savedReview?.kycStatus);
+  if (savedStatus === 'VERIFICADO' || savedStatus === 'OBSERVADO') {
+    return savedStatus;
   }
 
   const allDocsFilled = hasAllRequiredKycDocuments(user);
@@ -438,13 +528,24 @@ export function getEffectiveKycReviewDetails(user: User | null | undefined): {
       reviewedAt: null,
     };
   }
+  const userStatus =
+    normalizeKycStatus(user.kycStatus) || normalizeKycStatus(user.estado);
   const saved = getSavedKycReview(user.id, user.email);
   const status = getEffectiveKycStatus(user);
+  const useBackendDetails =
+    userStatus === 'VERIFICADO' || userStatus === 'OBSERVADO';
+
   return {
     status,
-    notes: saved?.kycNotes ?? user.kycNotes ?? '',
-    rejectedItems: saved?.kycRejectedItems ?? user.kycRejectedItems ?? [],
-    reviewedAt: saved?.kycReviewedAt ?? user.kycReviewedAt ?? null,
+    notes: useBackendDetails
+      ? user.kycNotes ?? ''
+      : saved?.kycNotes ?? user.kycNotes ?? '',
+    rejectedItems: useBackendDetails
+      ? user.kycRejectedItems ?? []
+      : saved?.kycRejectedItems ?? user.kycRejectedItems ?? [],
+    reviewedAt: useBackendDetails
+      ? user.kycReviewedAt ?? saved?.kycReviewedAt ?? null
+      : saved?.kycReviewedAt ?? user.kycReviewedAt ?? null,
   };
 }
 
