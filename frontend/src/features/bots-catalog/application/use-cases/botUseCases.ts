@@ -18,6 +18,9 @@ export class CreateBotUseCase {
   public async execute(input: CreateTradingBotInput): Promise<TradingBot> {
     if (!input.name.trim()) throw new Error('El nombre comercial del bot es obligatorio.');
     if (!input.codeName.trim()) throw new Error('El nombre en código C# (NinjaScript) es obligatorio.');
+    if (!input.imageUrl || !input.imageUrl.trim()) {
+      throw new Error('Debes cargar una imagen para crear el bot.');
+    }
     if (input.monthlyPriceUsd < 0) throw new Error('El precio mensual no puede ser negativo.');
     if (!input.primaryInstrument.trim()) throw new Error('El instrumento principal es obligatorio.');
     return this.repository.createBot(input);

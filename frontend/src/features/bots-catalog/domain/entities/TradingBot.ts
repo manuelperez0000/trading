@@ -11,6 +11,7 @@ export interface TradingBot {
   id: string;
   deleted: boolean;
   downloadUrl: string | null;
+  imageUrl: string;
   name: string;
   codeName: string;
   version: string;

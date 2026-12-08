@@ -30,6 +30,7 @@ export class MockBotRepository implements IBotRepository {
       id: newId,
       deleted: false,
       downloadUrl: null,
+      imageUrl: input.imageUrl,
       name: input.name,
       codeName: input.codeName,
       version: input.version || 'v1.0.0 (NT8 64-bit)',
@@ -64,6 +65,7 @@ export class MockBotRepository implements IBotRepository {
     const updated: TradingBot = {
       ...current,
       ...input,
+      imageUrl: input.imageUrl ?? current.imageUrl,
       name: input.name ?? current.name,
       codeName: input.codeName ?? current.codeName,
       winRatePercent: input.winRatePercent ?? current.winRatePercent,

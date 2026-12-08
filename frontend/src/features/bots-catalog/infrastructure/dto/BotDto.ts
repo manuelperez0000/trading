@@ -31,6 +31,7 @@ export const TradingBotDtoSchema = z.object({
   id: z.string(),
   deleted: z.boolean().default(false),
   download_url: z.string().nullable().default(null),
+  image_url: z.string().default(''),
   name: z.string(),
   code_name: z.string(),
   version: z.string(),
@@ -61,6 +62,7 @@ export type TradingBotDto = z.infer<typeof TradingBotDtoSchema>;
 export const CreateTradingBotDtoSchema = z.object({
   name: z.string().min(3),
   code_name: z.string().min(3),
+  image_url: z.string().min(1),
   version: z.string().default('v1.0.0 (NT8 64-bit)'),
   category: z.enum([
     'ORDER_FLOW_SCALPING',
@@ -99,7 +101,7 @@ export const BackendBotDtoSchema = z.object({
   profit_1_year: z.coerce.number(),
   drawdown: z.coerce.number(),
   precio_mensual: z.coerce.number().optional().default(149),
-  imagen: z.string().optional().default('https://tradinglifeacademy.com/assets/bot-default.jpg'),
+  imagen: z.string().optional().default(''),
   moneda: z.string().optional().default('USD'),
   descripcion: z.string(),
   bot_config: botConfigSchema,
@@ -117,7 +119,7 @@ export const CreateBackendBotDtoSchema = z.object({
   profit_1_year: z.number(),
   drawdown: z.number().min(0),
   precio_mensual: z.number().min(0).optional(),
-  imagen: z.string(),
+  imagen: z.string().min(1, 'La imagen del bot es obligatoria'),
   moneda: z.string().optional(),
   descripcion: z.string().min(1),
   bot_config: botConfigSchema,

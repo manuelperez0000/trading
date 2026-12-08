@@ -26,6 +26,7 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
     expect(domainBot.id).toBe('42');
     expect(domainBot.deleted).toBe(true);
     expect(domainBot.name).toBe('Quantum OrderFlow Scalper V4');
+    expect(domainBot.imageUrl).toBe('https://example.com/bot.jpg');
     expect(domainBot.monthlyPriceUsd).toBe(149);
     expect(domainBot.winRatePercent).toBe(74.8);
     expect(domainBot.profit1Year).toBe(4200);
@@ -36,10 +37,11 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
     expect(domainBot.botConfig).toEqual(botConfig);
   });
 
-  it('should generate create payload matching backend validateBotData schema', () => {
+  it('should generate create payload matching backend validateBotData schema with uploaded image', () => {
     const payload = BotMapper.toCreateBackendPayload({
       name: 'Delta Momentum Breakout',
       codeName: 'DeltaMomentumBreakout',
+      imageUrl: 'https://www.tradinglifeacademy.com/api/v1/images/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png',
       category: 'XXX',
       primaryInstrument: 'ES 12-26',
       supportedInstruments: ['ES', 'MES'],
@@ -61,7 +63,9 @@ describe('BotMapper & AuthMapper - Backend Compatibility', () => {
     expect(payload.profit_1_year).toBe(5600);
     expect(payload.profit_factor).toBe(2.35);
     expect(payload.drawdown).toBe(1200);
-    expect(payload.imagen).toBeDefined();
+    expect(payload.imagen).toBe(
+      'https://www.tradinglifeacademy.com/api/v1/images/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png'
+    );
     expect(payload.bot_config).toEqual(botConfig);
   });
 

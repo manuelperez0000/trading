@@ -217,10 +217,15 @@ export const LandingBotsShowcase: React.FC = () => {
                         className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl border shadow-lg group-hover:scale-105 transition-transform ${theme.imageFrame}`}
                       >
                         <img
-                          src={theme.imageSrc}
+                          src={bot.imageUrl || theme.imageSrc}
                           alt={`Logo de ${bot.name}`}
                           loading="lazy"
                           decoding="async"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== theme.imageSrc) {
+                              e.currentTarget.src = theme.imageSrc;
+                            }
+                          }}
                           className="h-full w-full object-cover"
                         />
                       </div>

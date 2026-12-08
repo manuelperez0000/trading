@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Cpu,
   Download,
+  ImagePlus,
   Lock,
   LogIn,
   PlusCircle,
@@ -24,6 +25,7 @@ import {
 import { Badge } from '@shared/ui/Badge';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
+import { env } from '@core/config/env';
 import { httpClient } from '@core/http/httpClient';
 import { StatCard } from '@shared/ui/StatCard';
 import { useI18n } from '@core/i18n/useLanguageStore';
@@ -78,6 +80,78 @@ function saveStoredPurchasedBots(items: PurchasedBotItem[]): void {
     // ignore
   }
 }
+
+const ALLOWED_BOT_IMAGE_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+];
+const MAX_BOT_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+async function uploadBotImageFile(file: File): Promise<string> {
+  if (!ALLOWED_BOT_IMAGE_TYPES.includes(file.type)) {
+    throw new Error('Formato no permitido. Sube una imagen PNG, JPG, GIF o WEBP.');
+  }
+  if (file.size > MAX_BOT_IMAGE_SIZE_BYTES) {
+    throw new Error('La imagen es demasiado grande. El máximo permitido es 5 MB.');
+  }
+
+  const formData = new FormData();
+  formData.append('image', file);
+  const res = await httpClient.postFormData<any>('/images', formData, {
+    timeoutMs: 30_000,
+  });
+  const imageName: string | undefined = res?.body?.name ?? res?.name;
+  if (!imageName) {
+    throw new Error(
+      res?.message || 'No se pudo obtener la URL de la imagen subida.'
+    );
+  }
+  return `${env.apiBaseUrl.replace(/\/$/, '')}/images/${imageName}`;
+}
+
+const BotAvatar: React.FC<{
+  imageUrl?: string | null;
+  name: string;
+  sizeClass?: string;
+  iconClass?: string;
+}> = ({
+  imageUrl,
+  name,
+  sizeClass = 'h-12 w-12',
+  iconClass = 'h-6 w-6',
+}) => {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [imageUrl]);
+
+  if (imageUrl && !hasError) {
+    return (
+      <div
+        className={`${sizeClass} shrink-0 overflow-hidden rounded-xl border border-emerald-500/30 bg-slate-950 shadow-sm`}
+      >
+        <img
+          src={imageUrl}
+          alt={`Imagen de ${name}`}
+          loading="lazy"
+          onError={() => setHasError(true)}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400`}
+    >
+      <Bot className={iconClass} />
+    </div>
+  );
+};
 
 interface PurchaseGateModalProps {
   bot: TradingBot | null;
@@ -433,6 +507,11 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
 
   const [name, setName] = useState('');
   const [codeName, setCodeName] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
+  const [imageFileName, setImageFileName] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const [version, setVersion] = useState('v1.0.0 (NT8 64-bit)');
   const category: TradingBot['category'] = 'XXX';
   const [primaryInstrument, setPrimaryInstrument] = useState('NQ 12-26');
@@ -458,6 +537,10 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
     if (isOpen) {
       setName('');
       setCodeName('');
+      setImageUrl('');
+      setImagePreviewUrl('');
+      setImageFileName('');
+      setIsUploadingImage(false);
       setShortDescription('');
       setFullDescription('');
       setProfit1Year(0);
@@ -466,6 +549,33 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const localPreview = URL.createObjectURL(file);
+    setImagePreviewUrl(localPreview);
+    setImageFileName(file.name);
+    setIsUploadingImage(true);
+
+    try {
+      const uploadedUrl = await uploadBotImageFile(file);
+      setImageUrl(uploadedUrl);
+      toast.success('Imagen cargada', `Se subió "${file.name}" correctamente.`);
+    } catch (err) {
+      setImageUrl('');
+      setImagePreviewUrl('');
+      setImageFileName('');
+      toast.danger(
+        'Error al subir la imagen',
+        err instanceof Error ? err.message : 'No se pudo cargar la imagen del bot.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -477,11 +587,23 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
       toast.danger('Campo requerido', 'El nombre de código en C# (NinjaScript) es obligatorio.');
       return;
     }
+    if (isUploadingImage) {
+      toast.info('Subiendo imagen', 'Espera un momento a que termine de cargarse la imagen.');
+      return;
+    }
+    if (!imageUrl.trim()) {
+      toast.danger(
+        'Imagen obligatoria',
+        'Debes cargar una imagen representativa para poder crear el bot.'
+      );
+      return;
+    }
 
     try {
       const created = await createMutation.mutateAsync({
         name: name.trim(),
         codeName: codeName.trim(),
+        imageUrl: imageUrl.trim(),
         version: version.trim() || 'v1.0.0 (NT8 64-bit)',
         category,
         primaryInstrument: primaryInstrument.trim() || 'NQ 12-26',
@@ -592,6 +714,99 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
                 />
               </div>
 
+              {/* Carga Obligatoria de Imagen del Bot */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Imagen del Bot (Obligatoria) *
+                </label>
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  onChange={handleImageSelect}
+                  className="hidden"
+                />
+                <div
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed p-3.5 transition-colors ${
+                    imageUrl
+                      ? 'border-emerald-500/50 bg-emerald-500/5'
+                      : 'border-amber-500/40 bg-slate-950/80 hover:border-amber-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    {imagePreviewUrl || imageUrl ? (
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-emerald-500/40 bg-slate-900">
+                        <img
+                          src={imagePreviewUrl || imageUrl}
+                          alt="Vista previa del bot"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                        <ImagePlus className="h-6 w-6" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 space-y-0.5">
+                      {isUploadingImage ? (
+                        <div className="text-xs font-semibold text-amber-300">
+                          Subiendo imagen al servidor...
+                        </div>
+                      ) : imageUrl ? (
+                        <>
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">
+                              {imageFileName || 'Imagen cargada correctamente'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400 truncate">
+                            Lista para mostrarse en el catálogo y en la Landing Page.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-xs font-semibold text-white">
+                            Selecciona una imagen para identificar al bot
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            Formatos soportados: PNG, JPG, GIF o WEBP (máx. 5 MB). Requerido para crear el bot.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant={imageUrl ? 'secondary' : 'primary'}
+                      size="sm"
+                      isLoading={isUploadingImage}
+                      onClick={() => imageInputRef.current?.click()}
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      {imageUrl ? 'Cambiar Imagen' : 'Subir Imagen *'}
+                    </Button>
+                    {imageUrl && !isUploadingImage && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setImageUrl('');
+                          setImagePreviewUrl('');
+                          setImageFileName('');
+                        }}
+                        className="text-rose-400 hover:text-rose-300"
+                      >
+                        Quitar
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -828,8 +1043,14 @@ const CreateBotModal: React.FC<CreateBotModalProps> = ({ isOpen, onClose }) => {
           <Button
             variant="primary"
             size="md"
-            isLoading={createMutation.isPending}
+            disabled={isUploadingImage || !imageUrl.trim()}
+            isLoading={createMutation.isPending || isUploadingImage}
             onClick={handleSubmit}
+            tooltip={
+              !imageUrl.trim()
+                ? 'Carga primero la imagen obligatoria del bot para habilitar su publicación'
+                : undefined
+            }
           >
             <CheckCircle2 className="h-4 w-4" />
             Publicar Bot en el Catálogo
@@ -851,6 +1072,10 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
 
   const [name, setName] = useState('');
   const [codeName, setCodeName] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const editImageInputRef = useRef<HTMLInputElement | null>(null);
   const [version, setVersion] = useState('');
   const [category, setCategory] = useState<
     'ORDER_FLOW_SCALPING' | 'MOMENTUM_BREAKOUT' | 'MEAN_REVERSION' | 'XXX'
@@ -872,6 +1097,9 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
     if (bot) {
       setName(bot.name);
       setCodeName(bot.codeName);
+      setImageUrl(bot.imageUrl || '');
+      setImagePreviewUrl(bot.imageUrl || '');
+      setIsUploadingImage(false);
       setVersion(bot.version);
       setCategory(bot.category);
       setPrimaryInstrument(bot.primaryInstrument);
@@ -895,10 +1123,49 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
     setBotConfig((current) => ({ ...current, [key]: value }));
   };
 
+  const handleEditImageSelect = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const prevImage = imageUrl;
+    const localPreview = URL.createObjectURL(file);
+    setImagePreviewUrl(localPreview);
+    setIsUploadingImage(true);
+
+    try {
+      const uploadedUrl = await uploadBotImageFile(file);
+      setImageUrl(uploadedUrl);
+      toast.success('Imagen actualizada', `Se subió "${file.name}" correctamente.`);
+    } catch (err) {
+      setImageUrl(prevImage);
+      setImagePreviewUrl(prevImage);
+      toast.danger(
+        'Error al subir la imagen',
+        err instanceof Error ? err.message : 'No se pudo cargar la nueva imagen.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       toast.danger('Campo requerido', 'El nombre comercial del bot es obligatorio.');
+      return;
+    }
+    if (isUploadingImage) {
+      toast.info('Subiendo imagen', 'Espera a que termine de subirse la imagen.');
+      return;
+    }
+    if (!imageUrl.trim()) {
+      toast.danger(
+        'Imagen requerida',
+        'Este bot no tiene una imagen asignada. Por favor sube una imagen antes de guardar.'
+      );
       return;
     }
 
@@ -908,6 +1175,7 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
         input: {
           name: name.trim(),
           codeName: codeName.trim(),
+          imageUrl: imageUrl.trim(),
           version: version.trim() || bot.version,
           category,
           primaryInstrument: primaryInstrument.trim() || bot.primaryInstrument,
@@ -1037,6 +1305,53 @@ const EditBotModal: React.FC<EditBotModalProps> = ({ bot, isOpen, onClose }) => 
                   <option value="MEAN_REVERSION">Reversión a la Media</option>
                   <option value="XXX">XXX</option>
                 </select>
+              </div>
+
+              {/* Imagen del Bot en Edición */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Imagen del Bot *
+                </label>
+                <input
+                  ref={editImageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  onChange={handleEditImageSelect}
+                  className="hidden"
+                />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-slate-700 bg-slate-950/80 p-3.5">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <BotAvatar
+                      imageUrl={imagePreviewUrl || imageUrl}
+                      name={name || bot.name}
+                      sizeClass="h-14 w-14"
+                      iconClass="h-6 w-6"
+                    />
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-xs font-semibold text-white">
+                        {isUploadingImage
+                          ? 'Subiendo nueva imagen...'
+                          : imageUrl
+                            ? 'Imagen actual del bot'
+                            : 'Sin imagen cargada (Requerida)'}
+                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        PNG, JPG, GIF o WEBP (máx. 5 MB).
+                      </p>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    isLoading={isUploadingImage}
+                    onClick={() => editImageInputRef.current?.click()}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    {imageUrl ? 'Reemplazar Imagen' : 'Subir Imagen *'}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -1474,9 +1789,12 @@ export const BotsCatalogPage: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                      <Bot className="h-6 w-6" />
-                    </div>
+                    <BotAvatar
+                      imageUrl={bot.imageUrl}
+                      name={bot.name}
+                      sizeClass="h-12 w-12"
+                      iconClass="h-6 w-6"
+                    />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-lg font-bold text-white">{bot.name}</h2>
@@ -1791,14 +2109,24 @@ export const BotDetailPage: React.FC = () => {
       <Card className="p-6 border-emerald-500/30">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="sky">{bot.version}</Badge>
-              <Badge variant="emerald">
-                Mercados: {bot.supportedInstruments.join(', ')}
-              </Badge>
-              <Badge variant="slate">{bot.avgDailyTrades}</Badge>
+            <div className="flex items-center gap-4">
+              <BotAvatar
+                imageUrl={bot.imageUrl}
+                name={bot.name}
+                sizeClass="h-16 w-16"
+                iconClass="h-8 w-8"
+              />
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="sky">{bot.version}</Badge>
+                  <Badge variant="emerald">
+                    Mercados: {bot.supportedInstruments.join(', ')}
+                  </Badge>
+                  <Badge variant="slate">{bot.avgDailyTrades}</Badge>
+                </div>
+                <h1 className="text-2xl font-bold text-white">{bot.name}</h1>
+              </div>
             </div>
-            <h1 className="text-2xl font-bold text-white">{bot.name}</h1>
             <p className="text-sm text-slate-300 leading-relaxed">
               {bot.fullDescription}
             </p>
@@ -2165,9 +2493,12 @@ export const MyBotsPage: React.FC = () => {
               {/* Cabecera del Bot */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
-                    <Bot className="h-6 w-6" />
-                  </div>
+                  <BotAvatar
+                    imageUrl={botItem.imageUrl}
+                    name={botItem.name}
+                    sizeClass="h-12 w-12"
+                    iconClass="h-6 w-6"
+                  />
                   <div>
                     <h2 className="text-lg font-bold text-white">
                       {botItem.name}

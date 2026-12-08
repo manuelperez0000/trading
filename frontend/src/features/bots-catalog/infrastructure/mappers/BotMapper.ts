@@ -1,3 +1,4 @@
+import { env } from '@core/config/env';
 import type {
   CreateTradingBotInput,
   TradingBot,
@@ -11,6 +12,27 @@ import {
   type CreateTradingBotDto,
   type TradingBotDto,
 } from '@features/bots-catalog/infrastructure/dto/BotDto';
+
+const LEGACY_PLACEHOLDER_BOT_IMAGE =
+  'https://tradinglifeacademy.com/assets/bot-default.jpg';
+
+export function resolveBotImageUrl(rawUrl?: string | null): string {
+  const clean = (rawUrl ?? '').trim();
+  if (!clean || clean === LEGACY_PLACEHOLDER_BOT_IMAGE) {
+    return '';
+  }
+  const base = env.apiBaseUrl.replace(/\/$/, '');
+  if (clean.startsWith('/api/v1/images/')) {
+    return `${base}/images/${clean.slice('/api/v1/images/'.length)}`;
+  }
+  if (clean.startsWith('/images/')) {
+    return `${base}${clean}`;
+  }
+  if (/^[a-f0-9]{64}\.(png|jpg|jpeg|gif|webp)$/i.test(clean)) {
+    return `${base}/images/${clean}`;
+  }
+  return clean;
+}
 
 export class BotMapper {
   public static toDomain(raw: unknown): TradingBot {
@@ -26,6 +48,7 @@ export class BotMapper {
         id: dto.id,
         deleted: dto.deleted,
         downloadUrl: dto.download_url,
+        imageUrl: resolveBotImageUrl(dto.imagen),
         name: dto.nombre,
         codeName: dto.nombre.replace(/[^a-zA-Z0-9]/g, '') || 'TradingBot',
         version: r.version || 'v1.0.0 (NT8 64-bit)',
@@ -66,6 +89,7 @@ export class BotMapper {
       id: dto.id,
       deleted: dto.deleted,
       downloadUrl: dto.download_url,
+      imageUrl: resolveBotImageUrl(dto.image_url),
       name: dto.name,
       codeName: dto.code_name,
       version: dto.version,
@@ -96,6 +120,7 @@ export class BotMapper {
       id: entity.id,
       deleted: entity.deleted,
       download_url: entity.downloadUrl,
+      image_url: entity.imageUrl,
       name: entity.name,
       code_name: entity.codeName,
       version: entity.version,
@@ -125,6 +150,7 @@ export class BotMapper {
     const raw: CreateTradingBotDto = {
       name: input.name,
       code_name: input.codeName,
+      image_url: input.imageUrl.trim(),
       version: input.version || 'v1.0.0 (NT8 64-bit)',
       category: input.category,
       primary_instrument: input.primaryInstrument,
@@ -150,6 +176,10 @@ export class BotMapper {
   }
 
   public static toCreateBackendPayload(input: CreateTradingBotInput): CreateBackendBotDto {
+    const cleanImage = (input.imageUrl ?? '').trim();
+    if (!cleanImage) {
+      throw new Error('Debes cargar una imagen para crear el bot.');
+    }
     const raw: CreateBackendBotDto = {
       nombre: input.name,
       category: input.category,
@@ -157,7 +187,7 @@ export class BotMapper {
       win_rate: Number(input.winRatePercent ?? 72.5),
       profit_1_year: Number(input.profit1Year),
       drawdown: Number(input.maxDrawdownUsd ?? 1000),
-      imagen: 'https://tradinglifeacademy.com/assets/bot-default.jpg',
+      imagen: cleanImage,
       descripcion:
         input.shortDescription ||
         input.fullDescription ||
@@ -178,7 +208,9 @@ export class BotMapper {
       payload.descripcion = input.shortDescription || input.fullDescription || 'Estrategia algorítmica para NinjaTrader 8.';
     }
     if (input.botConfig !== undefined) payload.bot_config = input.botConfig;
-    payload.imagen = 'https://tradinglifeacademy.com/assets/bot-default.jpg';
+    if (input.imageUrl !== undefined && input.imageUrl.trim().length > 0) {
+      payload.imagen = input.imageUrl.trim();
+    }
     return payload;
   }
 }

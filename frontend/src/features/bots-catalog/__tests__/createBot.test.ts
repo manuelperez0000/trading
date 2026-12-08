@@ -14,6 +14,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
     const newBot = await useCase.execute({
       name: 'Alpha Volume Profile Scalper',
       codeName: 'AlphaVolumeProfileScalper',
+      imageUrl: 'http://localhost:3000/api/v1/images/abcd1234.png',
       version: 'v1.0.0 (NT8 64-bit)',
       category: 'ORDER_FLOW_SCALPING',
       primaryInstrument: 'NQ 12-26',
@@ -42,6 +43,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
     expect(newBot.id).toContain('bot-alphavolumeprofilescalper-');
     expect(newBot.name).toBe('Alpha Volume Profile Scalper');
     expect(newBot.codeName).toBe('AlphaVolumeProfileScalper');
+    expect(newBot.imageUrl).toBe('http://localhost:3000/api/v1/images/abcd1234.png');
     expect(newBot.monthlyPriceUsd).toBe(149);
     expect(newBot.profit1Year).toBe(4200);
     expect(newBot.ninjaParameters).toHaveLength(1);
@@ -61,7 +63,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
     expect((await repository.getBotById(newBot.id))?.deleted).toBe(false);
   });
 
-  it('should throw an error if bot name or codeName is empty', async () => {
+  it('should throw an error if bot name, codeName, or imageUrl is empty', async () => {
     const repository = new MockBotRepository();
     const useCase = new CreateBotUseCase(repository);
 
@@ -69,6 +71,7 @@ describe('CreateBotUseCase & MockBotRepository', () => {
       useCase.execute({
         name: '   ',
         codeName: 'ValidCodeName',
+        imageUrl: 'http://localhost:3000/api/v1/images/test.png',
         category: 'ORDER_FLOW_SCALPING',
         primaryInstrument: 'NQ 12-26',
         supportedInstruments: ['NQ'],
@@ -84,5 +87,26 @@ describe('CreateBotUseCase & MockBotRepository', () => {
         botConfig,
       })
     ).rejects.toThrow('El nombre comercial del bot es obligatorio.');
+
+    await expect(
+      useCase.execute({
+        name: 'Bot Sin Imagen',
+        codeName: 'BotSinImagen',
+        imageUrl: '   ',
+        category: 'ORDER_FLOW_SCALPING',
+        primaryInstrument: 'NQ 12-26',
+        supportedInstruments: ['NQ'],
+        monthlyPriceUsd: 100,
+        profit1Year: 1000,
+        winRatePercent: 65,
+        profitFactor: 1.8,
+        maxDrawdownUsd: 800,
+        avgDailyTrades: '3 trades',
+        shortDescription: 'Desc',
+        fullDescription: 'Full Desc',
+        recommendedAccountSizeUsd: 25000,
+        botConfig,
+      })
+    ).rejects.toThrow('Debes cargar una imagen para crear el bot.');
   });
 });
