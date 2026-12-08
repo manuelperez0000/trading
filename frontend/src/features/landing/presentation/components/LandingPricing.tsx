@@ -164,14 +164,14 @@ export const LandingPricing: React.FC = () => {
             {lang === 'es' ? (
               <>
                 Suscríbete a tu Bot y Automatiza tus{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Cuentas de Fondeo y Cuentas Reales
                 </span>
               </>
             ) : (
               <>
                 Subscribe to Your Bot & Automate Your{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Funded & Live Accounts
                 </span>
               </>
@@ -191,7 +191,7 @@ export const LandingPricing: React.FC = () => {
                 onClick={() => setSelectedCycle('ALL')}
                 className={`rounded-lg px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   selectedCycle === 'ALL'
-                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    ? 'bg-brand shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -204,7 +204,7 @@ export const LandingPricing: React.FC = () => {
                   onClick={() => setSelectedCycle(cycle)}
                   className={`rounded-lg px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                     selectedCycle === cycle
-                      ? 'bg-amber-500 text-slate-950 shadow-sm'
+                      ? 'bg-brand shadow-sm'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -233,7 +233,7 @@ export const LandingPricing: React.FC = () => {
                 }`}
               >
                 {badgeLabel && (
-                  <div className="absolute top-0 right-0 max-w-[92%] truncate bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-black text-[10px] sm:text-[11px] tracking-wider uppercase px-3.5 sm:px-4 py-1.5 rounded-bl-2xl shadow-md">
+                  <div className="absolute top-0 right-0 max-w-[92%] truncate bg-brand font-black text-[10px] sm:text-[11px] tracking-wider uppercase px-3.5 sm:px-4 py-1.5 rounded-bl-2xl shadow-md">
                     {badgeLabel}
                   </div>
                 )}

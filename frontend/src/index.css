@@ -58,6 +58,44 @@
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Color de marca sólido (sin degradados) para textos destacados y botones   */
+/*  - Modo oscuro: ámbar brillante legible sobre fondo oscuro                 */
+/*  - Modo claro: ámbar oscuro de alto contraste sobre fondo claro            */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  .text-brand {
+    color: #fbbf24;
+  }
+  html.light .text-brand {
+    color: #b45309;
+  }
+
+  .bg-brand {
+    background-color: #f59e0b;
+    color: #0f172a;
+  }
+  html.light .bg-brand {
+    background-color: #b45309;
+    color: #ffffff;
+  }
+
+  .btn-brand {
+    background-color: #f59e0b;
+    color: #0f172a;
+  }
+  .btn-brand:hover:not(:disabled) {
+    background-color: #fbbf24;
+  }
+  html.light .btn-brand {
+    background-color: #b45309;
+    color: #ffffff;
+  }
+  html.light .btn-brand:hover:not(:disabled) {
+    background-color: #92400e;
+  }
+}
+
 /* Animación de entrada para notificaciones Toast */
 @keyframes toast-slide-in {
   from {

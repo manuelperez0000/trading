@@ -73,14 +73,14 @@ export const LandingFaq: React.FC = () => {
             {lang === 'es' ? (
               <>
                 Resolvemos tus Dudas Sobre la{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Suscripción a Nuestros Bots
                 </span>
               </>
             ) : (
               <>
                 Answers to Your Questions About{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Our Bot Subscriptions
                 </span>
               </>

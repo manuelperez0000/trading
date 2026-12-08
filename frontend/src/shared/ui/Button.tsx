@@ -13,11 +13,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:via-yellow-300 hover:to-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 active:scale-[0.99]',
+    'btn-brand font-bold shadow-md shadow-amber-500/20 active:scale-[0.99]',
   danger:
     'bg-rose-600 hover:bg-rose-500 text-[#ffffff] font-semibold shadow-sm shadow-rose-950/50 active:scale-[0.99]',
   warning:
-    'bg-amber-500 hover:bg-amber-400 text-[#020617] font-semibold',
+    'btn-brand font-semibold',
   secondary:
     'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 active:scale-[0.99]',
   ghost:

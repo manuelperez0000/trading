@@ -122,14 +122,14 @@ export const LandingFooter: React.FC = () => {
               {lang === 'es' ? (
                 <>
                   Automatiza Hoy tus{' '}
-                  <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Pruebas de Fondeo y Cuentas Reales
                   </span>
                 </>
               ) : (
                 <>
                   Automate Your{' '}
-                  <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Funded Evaluations & Live Accounts Today
                   </span>
                 </>

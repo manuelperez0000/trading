@@ -200,14 +200,14 @@ export const LandingPropFirms: React.FC = () => {
             {lang === 'es' ? (
               <>
                 Diseñado para Cumplir las Reglas de{' '}
-                <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Cuentas de Fondeo y Proteger tu Capital Real
                 </span>
               </>
             ) : (
               <>
                 Engineered to Respect{' '}
-                <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Funded Account Rules & Protect Live Capital
                 </span>
               </>

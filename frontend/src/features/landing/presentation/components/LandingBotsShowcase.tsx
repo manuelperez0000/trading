@@ -140,14 +140,14 @@ export const LandingBotsShowcase: React.FC = () => {
               {lang === 'es' ? (
                 <>
                   Elige el Bot Ideal para tu{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Prueba de Fondeo o Cuenta Real
                   </span>
                 </>
               ) : (
                 <>
                   Choose the Ideal Bot for Your{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Funded Evaluation or Live Account
                   </span>
                 </>

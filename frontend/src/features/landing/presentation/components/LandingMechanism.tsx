@@ -56,14 +56,14 @@ export const LandingMechanism: React.FC = () => {
             {lang === 'es' ? (
               <>
                 Por Qué Nuestros Bots Marcan la Diferencia en{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Cuentas de Fondeo y Cuentas Reales
                 </span>
               </>
             ) : (
               <>
                 Why Our Bots Make the Difference on{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   Funded & Live Accounts
                 </span>
               </>

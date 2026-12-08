@@ -62,14 +62,14 @@ export const LandingHero: React.FC = () => {
               {lang === 'es' ? (
                 <>
                   Bots Automatizados para Superar{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Cuentas de Fondeo y Operar Cuentas Reales.
                   </span>
                 </>
               ) : (
                 <>
                   Automated Trading Bots for{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Funded Evaluations & Live Accounts.
                   </span>
                 </>

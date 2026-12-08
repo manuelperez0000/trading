@@ -53,14 +53,14 @@ export const LandingHowItWorks: React.FC = () => {
             {lang === 'es' ? (
               <>
                 De la Suscripción a Operar en Automático en{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   3 Pasos Simples
                 </span>
               </>
             ) : (
               <>
                 From Subscription to Automated Trading in{' '}
-                <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
+                <span className="text-brand">
                   3 Simple Steps
                 </span>
               </>

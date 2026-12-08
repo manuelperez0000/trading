@@ -113,7 +113,7 @@ export const LandingNavbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsUserMenuOpen((prev) => !prev)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 text-xs font-extrabold text-slate-950 shadow-md shadow-amber-500/20 hover:scale-105 transition-transform cursor-pointer"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-xs font-extrabold shadow-md shadow-amber-500/20 hover:scale-105 transition-transform cursor-pointer"
                   title={`${user.fullName} (${user.email})`}
                 >
                   {(user.fullName || 'US').slice(0, 2).toUpperCase()}
@@ -131,7 +131,7 @@ export const LandingNavbar: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2.5 px-1">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-yellow-600 text-xs font-extrabold text-slate-950 shadow-sm shadow-amber-500/20">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-xs font-extrabold shadow-sm shadow-amber-500/20">
                           {(user.fullName || 'US').slice(0, 2).toUpperCase()}
                         </div>
                         <div className="truncate min-w-0">

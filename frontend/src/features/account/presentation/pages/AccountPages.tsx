@@ -504,7 +504,7 @@ export const MyLicensesPage: React.FC = () => {
               onClick={() => setSelectedCycle('ALL')}
               className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
                 selectedCycle === 'ALL'
-                  ? 'bg-amber-500 text-slate-950 shadow-sm'
+                  ? 'bg-brand shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -517,7 +517,7 @@ export const MyLicensesPage: React.FC = () => {
                 onClick={() => setSelectedCycle(cycle)}
                 className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
                   selectedCycle === cycle
-                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    ? 'bg-brand shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -562,7 +562,7 @@ export const MyLicensesPage: React.FC = () => {
               }`}
             >
               {badgeLabel && (
-                <div className="absolute right-0 top-0 max-w-[92%] truncate rounded-bl-2xl bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-600 px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md">
+                <div className="absolute right-0 top-0 max-w-[92%] truncate rounded-bl-2xl bg-brand px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-md">
                   {badgeLabel}
                 </div>
               )}

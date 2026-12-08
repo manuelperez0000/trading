@@ -65,14 +65,14 @@ export const LandingSocialProof: React.FC = () => {
               {lang === 'es' ? (
                 <>
                   ¿Para Quiénes Están Diseñados Nuestros{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Bots de Trading por Suscripción?
                   </span>
                 </>
               ) : (
                 <>
                   Who Are Our{' '}
-                  <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+                  <span className="text-brand">
                     Subscription Trading Bots Built For?
                   </span>
                 </>

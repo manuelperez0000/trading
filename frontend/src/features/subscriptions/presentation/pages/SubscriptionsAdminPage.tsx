@@ -673,7 +673,7 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                         setClientCurrentPage(1);
                       }}
                       className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${isActive
-                          ? 'bg-amber-500 text-slate-950 shadow-xs'
+                          ? 'bg-brand shadow-xs'
                           : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
                         }`}
                     >
@@ -1004,7 +1004,7 @@ export const SubscriptionsAdminPage: React.FC<SubscriptionsAdminPageProps> = ({
                           type="button"
                           onClick={() => setClientCurrentPage(pageNum)}
                           className={`h-8 min-w-8 rounded-lg px-2.5 font-bold transition-all cursor-pointer ${isCurrent
-                              ? 'bg-amber-500 text-slate-950 shadow-xs'
+                              ? 'bg-brand shadow-xs'
                               : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
                             }`}
                         >
