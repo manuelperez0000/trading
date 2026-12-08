@@ -184,9 +184,9 @@ export const LandingPropFirms: React.FC = () => {
       <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[960px] h-[460px] rounded-full bg-amber-500/12 blur-[150px]" />
       <div className="pointer-events-none absolute bottom-10 left-10 w-80 h-80 rounded-full bg-emerald-500/10 blur-[130px]" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Encabezado Principal de Alto Impacto */}
-        <div className="text-center max-w-4xl mx-auto space-y-4 mb-8">
+        <div className="text-center max-w-4xl mx-auto space-y-3 mb-7">
           <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/50 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold leading-snug text-amber-300 shadow-lg shadow-amber-500/15">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
             <span>
@@ -196,7 +196,7 @@ export const LandingPropFirms: React.FC = () => {
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
             {lang === 'es' ? (
               <>
                 Diseñado para Cumplir las Reglas de{' '}
@@ -240,7 +240,7 @@ export const LandingPropFirms: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedProfileId(item.id)}
-                  className={`group relative flex flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
+                  className={`group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
                     isSelected
                       ? `bg-slate-900 border-2 ${item.borderGlow} shadow-2xl -translate-y-1.5`
                       : 'border-slate-800/90 bg-slate-900/70 hover:border-amber-500/50 hover:bg-slate-900 hover:-translate-y-1 hover:shadow-xl'
@@ -262,7 +262,7 @@ export const LandingPropFirms: React.FC = () => {
                     {/* Fila superior: Icono + Indicador Live */}
                     <div className="flex items-center justify-between">
                       <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-lg transition-transform duration-300 group-hover:scale-110 ${item.iconBg}`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border shadow-lg transition-transform duration-300 group-hover:scale-110 ${item.iconBg}`}
                       >
                         {item.icon}
                       </div>
@@ -283,7 +283,7 @@ export const LandingPropFirms: React.FC = () => {
                       <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400/90">
                         {item.tag}
                       </div>
-                      <div className="text-xl font-black text-white tracking-tight mt-0.5 group-hover:text-amber-200 transition-colors">
+                      <div className="text-base sm:text-lg font-black text-white tracking-tight mt-0.5 group-hover:text-amber-200 transition-colors">
                         {item.name}
                       </div>
                     </div>
@@ -329,7 +329,7 @@ export const LandingPropFirms: React.FC = () => {
         <div className="relative mb-8">
           <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-r from-amber-500/25 via-emerald-500/15 to-sky-500/25 blur-lg opacity-80" />
 
-          <Card className="relative rounded-3xl border-2 border-amber-500/40 bg-slate-900/95 p-6 sm:p-8 shadow-2xl">
+          <Card className="relative rounded-3xl border-2 border-amber-500/40 bg-slate-900/95 p-5 sm:p-6 shadow-2xl">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               {/* Columna Izquierda del Panel: Parámetros del Perfil Seleccionado */}
               <div className="lg:col-span-7 space-y-5">
@@ -481,9 +481,9 @@ export const LandingPropFirms: React.FC = () => {
         </div>
 
         {/* 3 Tarjetas de Pilares con Mini-Widgets Visuales Llamativos */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 mb-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 mb-9">
           {/* Card 1: Escudo Diario */}
-          <Card className="group relative p-5 sm:p-7 border-2 border-emerald-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-4 sm:p-5 border-2 border-emerald-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 overflow-hidden flex flex-col justify-between space-y-4">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-emerald-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500" />
 
@@ -541,7 +541,7 @@ export const LandingPropFirms: React.FC = () => {
           </Card>
 
           {/* Card 2: Liquidación Fin de Sesión */}
-          <Card className="group relative p-5 sm:p-7 border-2 border-amber-500/35 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-4 sm:p-5 border-2 border-amber-500/35 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 overflow-hidden flex flex-col justify-between space-y-4">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-amber-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
 
@@ -599,7 +599,7 @@ export const LandingPropFirms: React.FC = () => {
           </Card>
 
           {/* Card 3: Pausa en Noticias y Control Móvil */}
-          <Card className="group relative p-5 sm:p-7 border-2 border-sky-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400 hover:shadow-2xl hover:shadow-sky-500/15 overflow-hidden flex flex-col justify-between space-y-5">
+          <Card className="group relative p-4 sm:p-5 border-2 border-sky-500/30 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400 hover:shadow-2xl hover:shadow-sky-500/15 overflow-hidden flex flex-col justify-between space-y-4">
             <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-sky-500/15 blur-3xl" />
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-500" />
 

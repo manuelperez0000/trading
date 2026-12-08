@@ -43,10 +43,10 @@ export const LandingHero: React.FC = () => {
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[820px] rounded-full bg-amber-500/15 blur-[130px]" />
       <div className="pointer-events-none absolute top-20 right-10 h-72 w-72 rounded-full bg-emerald-500/10 blur-[110px]" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           {/* Columna Izquierda: Propuesta Comercial Clara + Blindaje Legal */}
-          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
             <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl sm:rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold leading-snug text-amber-300 shadow-sm shadow-amber-500/20">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400 animate-pulse" />
               <span>
@@ -56,7 +56,7 @@ export const LandingHero: React.FC = () => {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl/tight font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl/tight font-extrabold tracking-tight text-white">
               {lang === 'es' ? (
                 <>
                   Bots Automatizados para Superar{' '}
@@ -74,7 +74,7 @@ export const LandingHero: React.FC = () => {
               )}
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               {lang === 'es'
                 ? 'Suscríbete a nuestros algoritmos de Order Flow y ejecuta tu operativa en piloto automático. Cuentan con perfiles de riesgo calibrados para las reglas de evaluación de Lucid Trading, My Funded Futures (MFFU) y Tradeify, así como para operar en Cuentas Reales sin errores emocionales. Abierto a estudiantes de la academia y a cualquier trader.'
                 : 'Subscribe to our Order Flow algorithms and run your trading on autopilot. Features risk profiles calibrated for Lucid Trading, My Funded Futures (MFFU), and Tradeify evaluation rules, as well as personal Live Accounts without emotional mistakes. Open to academy students and any independent trader.'}
@@ -146,7 +146,7 @@ export const LandingHero: React.FC = () => {
           <div className="lg:col-span-5 relative">
             <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-amber-500/30 via-yellow-500/20 to-sky-500/20 blur-xl opacity-75" />
 
-            <Card className="relative p-4 sm:p-6 border-2 border-amber-500/40 bg-slate-900/95 shadow-2xl space-y-5">
+            <Card className="relative p-4 sm:p-5 border-2 border-amber-500/40 bg-slate-900/95 shadow-2xl space-y-4">
               {/* Cabecera del Bot */}
               <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-800 pb-4">
                 <div className="flex min-w-0 items-start gap-2.5">
@@ -180,7 +180,7 @@ export const LandingHero: React.FC = () => {
                   </div>
                   <Badge variant="emerald" className="shrink-0">{tradesExecuted} Trades</Badge>
                 </div>
-                <div className="mt-2 text-3xl sm:text-4xl font-black font-mono text-emerald-400 tabular-nums">
+                <div className="mt-2 text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
                   +{ticksCount} Ticks Netos
                 </div>
                 <div className="mt-1 text-xs text-slate-300 flex items-center gap-2">

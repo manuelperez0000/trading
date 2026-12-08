@@ -155,12 +155,12 @@ export const LandingPricing: React.FC = () => {
 
   return (
     <section id="pricing" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 mb-7">
           <Badge variant="amber">
             {lang === 'es' ? 'Planes de Suscripción Abiertos a Todos' : 'Subscription Plans Open to Everyone'}
           </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {lang === 'es' ? (
               <>
                 Suscríbete a tu Bot y Automatiza tus{' '}
@@ -216,7 +216,7 @@ export const LandingPricing: React.FC = () => {
         </div>
 
         {/* Grid de Planes Dinámicos */}
-        <div className={`grid gap-8 ${gridColsClass}`}>
+        <div className={`grid gap-6 ${gridColsClass}`}>
           {finalPlansToRender.map((plan) => {
             const badgeLabel =
               plan.badgeText ||
@@ -226,7 +226,7 @@ export const LandingPricing: React.FC = () => {
             return (
               <Card
                 key={plan.id}
-                className={`relative overflow-hidden p-5 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 sm:space-y-8 transition-all hover:scale-[1.01] border-slate-800 bg-slate-900/90 ${
+                className={`relative overflow-hidden p-5 sm:p-6 rounded-2xl flex flex-col justify-between space-y-5 sm:space-y-6 transition-all hover:scale-[1.01] border-slate-800 bg-slate-900/90 ${
                   plan.isPopular
                     ? 'border-2 border-amber-500 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-500/30'
                     : 'hover:border-slate-700'
@@ -251,7 +251,7 @@ export const LandingPricing: React.FC = () => {
 
                   <div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl sm:text-5xl font-black text-white font-mono">
+                      <span className="text-3xl sm:text-4xl font-black text-white font-mono">
                         ${plan.priceUsd}
                       </span>
                       <span className="text-xs text-slate-400 font-medium">

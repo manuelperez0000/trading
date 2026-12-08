@@ -54,14 +54,14 @@ export const LandingSocialProof: React.FC = () => {
 
   return (
     <section id="social-proof" className="py-10 sm:py-12 relative">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-          <div className="max-w-2xl space-y-3">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
+          <div className="max-w-2xl space-y-2.5">
             <Badge variant="emerald">
               <ShieldCheck className="h-3.5 w-3.5 mr-1" />
               {lang === 'es' ? 'Para Estudiantes y Cualquier Trader' : 'For Students & Any Trader'}
             </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {lang === 'es' ? (
                 <>
                   ¿Para Quiénes Están Diseñados Nuestros{' '}
@@ -94,11 +94,11 @@ export const LandingSocialProof: React.FC = () => {
         </div>
 
         {/* 3 Perfiles de Uso Claros y Vendedores */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {useCases.map((item, idx) => (
             <Card
               key={idx}
-              className="p-6 border-slate-800 bg-slate-900/90 flex flex-col justify-between space-y-5 hover:border-amber-500/40 transition-all"
+              className="p-5 border-slate-800 bg-slate-900/90 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition-all"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">

@@ -66,7 +66,7 @@ export const LandingNavbar: React.FC = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md shadow-lg shadow-black/20">
-        <div className="w-full px-3.5 sm:px-6 lg:px-8 flex h-18 items-center justify-between gap-2">
+        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-2">
           {/* Logo & Marca Oficial TLA */}
           <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3 group cursor-pointer">
             <img
@@ -379,7 +379,7 @@ export const LandingNavbar: React.FC = () => {
           </div>
         )}
       </header>
-      <div className="h-18 w-full shrink-0" aria-hidden="true" />
+      <div className="h-16 w-full shrink-0" aria-hidden="true" />
     </>
   );
 };

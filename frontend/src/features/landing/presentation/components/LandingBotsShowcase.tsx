@@ -129,14 +129,14 @@ export const LandingBotsShowcase: React.FC = () => {
     <section id="bots" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80 overflow-hidden">
       <div className="pointer-events-none absolute top-10 right-1/4 w-96 h-96 rounded-full bg-amber-500/10 blur-[140px]" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-          <div className="max-w-2xl space-y-3">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
+          <div className="max-w-2xl space-y-2.5">
             <Badge variant="emerald">
               <Sparkles className="h-3.5 w-3.5 mr-1" />
               {lang === 'es' ? 'Catálogo de Bots' : 'Trading Bots Catalog'}
             </Badge>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
               {lang === 'es' ? (
                 <>
                   Elige el Bot Ideal para tu{' '}
@@ -169,7 +169,7 @@ export const LandingBotsShowcase: React.FC = () => {
         </div>
 
         {/* Grid de Tarjetas de Bots de Alto Impacto */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {featuredBots.length === 0 && (
             <p className="col-span-full rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
               {lang === 'es'
@@ -193,7 +193,7 @@ export const LandingBotsShowcase: React.FC = () => {
             return (
               <Card
                 key={bot.id}
-                className={`group relative p-5 sm:p-7 flex flex-col justify-between space-y-6 transition-all duration-300 hover:-translate-y-2 ${theme.cardBackground} overflow-hidden ${theme.border}`}
+                className={`group relative p-4 sm:p-5 flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-1.5 ${theme.cardBackground} overflow-hidden ${theme.border}`}
               >
                 {/* Resplandor interno y barra superior metálica */}
                 <div
@@ -216,7 +216,7 @@ export const LandingBotsShowcase: React.FC = () => {
                   <div className="flex items-start justify-between gap-2 pt-5 sm:pt-4">
                     <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
                       <div
-                        className={`h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-2xl border shadow-lg group-hover:scale-105 transition-transform ${theme.imageFrame}`}
+                        className={`h-12 w-12 sm:h-14 sm:w-14 shrink-0 overflow-hidden rounded-2xl border shadow-lg group-hover:scale-105 transition-transform ${theme.imageFrame}`}
                       >
                         <img
                           src={bot.imageUrl || theme.imageSrc}
@@ -233,7 +233,7 @@ export const LandingBotsShowcase: React.FC = () => {
                       </div>
                       <div className="min-w-0">
                         <h3
-                          className={`text-xl sm:text-2xl font-black text-[#f8fafc] ${theme.nameHoverColor} transition-colors leading-tight`}
+                          className={`text-lg sm:text-xl font-black text-[#f8fafc] ${theme.nameHoverColor} transition-colors leading-tight`}
                         >
                           Bot {bot.name}
                         </h3>

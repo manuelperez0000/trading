@@ -63,13 +63,13 @@ export const LandingFaq: React.FC = () => {
 
   return (
     <section id="faq" className="py-10 sm:py-12 relative">
-      <div className="w-full px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div className="text-center space-y-3 mb-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+        <div className="text-center space-y-2.5 mb-7">
           <Badge variant="slate">
             <HelpCircle className="h-3.5 w-3.5 mr-1 text-amber-400" />
             {lang === 'es' ? 'Preguntas Frecuentes' : 'Frequently Asked Questions'}
           </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {lang === 'es' ? (
               <>
                 Resolvemos tus Dudas Sobre la{' '}
@@ -99,7 +99,7 @@ export const LandingFaq: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  className="w-full p-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                 >
                   <span className="text-sm font-bold text-white">{faq.q}</span>
                   <ChevronDown
@@ -109,7 +109,7 @@ export const LandingFaq: React.FC = () => {
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 animate-fade-in">
+                  <div className="px-4 pb-4 pt-1 text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 animate-fade-in">
                     {faq.a}
                   </div>
                 )}

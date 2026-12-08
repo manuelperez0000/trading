@@ -103,9 +103,9 @@ export const LandingFooter: React.FC = () => {
       {/* Resplandor inferior */}
       <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-gradient-to-t from-amber-500/10 to-transparent blur-[140px]" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 space-y-9">
         {/* Banner Final de Conversión Claro y Directo */}
-        <div className="relative rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-12 text-center shadow-2xl shadow-amber-500/10 max-w-5xl mx-auto overflow-hidden">
+        <div className="relative rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-5 sm:p-9 text-center shadow-2xl shadow-amber-500/10 max-w-4xl mx-auto overflow-hidden">
           <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl" />
 
           <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
@@ -118,7 +118,7 @@ export const LandingFooter: React.FC = () => {
               </span>
             </Badge>
 
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
               {lang === 'es' ? (
                 <>
                   Automatiza Hoy tus{' '}

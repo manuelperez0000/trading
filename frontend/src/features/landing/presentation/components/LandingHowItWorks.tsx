@@ -44,12 +44,12 @@ export const LandingHowItWorks: React.FC = () => {
 
   return (
     <section id="how-it-works" className="py-10 sm:py-12 relative bg-slate-900/30 border-y border-slate-800/80">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 mb-7">
           <Badge variant="emerald">
             {lang === 'es' ? 'Instalación Rápida Sin Código' : 'Fast Zero-Code Setup'}
           </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {lang === 'es' ? (
               <>
                 De la Suscripción a Operar en Automático en{' '}
@@ -74,11 +74,11 @@ export const LandingHowItWorks: React.FC = () => {
         </div>
 
         {/* Pasos en 3 Columnas */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 relative">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3 relative">
           {steps.map((st, i) => (
             <Card
               key={i}
-              className="p-6 sm:p-8 border-slate-800 bg-slate-900/90 relative overflow-hidden flex flex-col justify-between space-y-6 hover:border-amber-500/40 transition-all"
+              className="p-5 sm:p-6 border-slate-800 bg-slate-900/90 relative overflow-hidden flex flex-col justify-between space-y-5 hover:border-amber-500/40 transition-all"
             >
               <div className="absolute top-4 right-4 text-4xl font-black font-mono text-slate-800/80 select-none">
                 {st.num}
@@ -100,7 +100,7 @@ export const LandingHowItWorks: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-9 text-center">
           <Link to="/catalog" className="inline-block w-full sm:w-auto">
             <Button variant="primary" size="lg" className="w-full sm:w-auto text-xs sm:text-sm shadow-lg shadow-amber-500/20">
               <Bot className="h-4 w-4 shrink-0" />

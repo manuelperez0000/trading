@@ -47,12 +47,12 @@ export const LandingMechanism: React.FC = () => {
 
   return (
     <section className="py-10 sm:py-12 relative">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 mb-7">
           <Badge variant="amber">
             {lang === 'es' ? 'Tecnología de Automatización' : 'Automation Technology'}
           </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {lang === 'es' ? (
               <>
                 Por Qué Nuestros Bots Marcan la Diferencia en{' '}
@@ -76,15 +76,15 @@ export const LandingMechanism: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {mechanisms.map((item, index) => (
             <Card
               key={index}
-              className="p-8 border-slate-800 bg-slate-900/80 hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-6"
+              className="p-5 sm:p-6 border-slate-800 bg-slate-900/80 hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-4"
             >
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 border border-slate-800 shadow-md">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 border border-slate-800 shadow-md">
                     {item.icon}
                   </div>
                   <Badge variant="slate" className="font-mono text-[10px]">
